@@ -261,6 +261,8 @@ def render_index():
     extra_items = []
     if os.path.exists(os.path.join(DOCS_DIR, "wts.html")):
         extra_items.append('<li><a href="wts.html">Make a WTS Team</a> &mdash; build a lineup one random manager\'s roster at a time</li>')
+    if os.path.exists(os.path.join(DOCS_DIR, "heartbreak.html")):
+        extra_items.append('<li><a href="heartbreak.html">Bench Rescue</a> &mdash; save each loss with one bench swap</li>')
     if os.path.exists(os.path.join(DOCS_DIR, "redraft.html")):
         extra_items.append('<li><a href="redraft.html">Draft Do-Over</a> &mdash; redraft with hindsight against 13 clueless bots</li>')
     extras = ""

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week Heartbreak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef0e5; --surface:#ffffff; --surface-2:#e2e5d6;
+    --text:#211d15; --text-dim:#6d6a5a;
+    --accent:#7a2331; --accent-soft:#f4dfe2; --accent-ink:#fbecee;
+    --good:#1f7a4d; --good-soft:#dcefe3;
+    --gold:#9a6b00; --gold-soft:#f6ebc8;
+    --border:#d8d5c3;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1a1611; --surface:#241f19; --surface-2:#2e2822;
+      --text:#f2ede2; --text-dim:#a89f8e;
+      --accent:#e0828f; --accent-soft:#3a1f23; --accent-ink:#241108;
+      --good:#4caf7d; --good-soft:#1d3226;
+      --gold:#e3b74a; --gold-soft:#3a3018;
+      --border:#3a3327;
+    }
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Public Sans", ui-sans-serif, system-ui, sans-serif;
+    min-height:100vh; padding:34px 16px 60px; line-height:1.45;
+  }
+  [hidden]{ display:none !important; }
+  .num{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-variant-numeric:tabular-nums; }
+  .wrap{ max-width:880px; margin:0 auto; }
+
+  .eyebrow{
+    font-family:"IBM Plex Mono", monospace; font-size:0.66rem; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--accent); margin:0 0 6px;
+  }
+  h1{
+    font-family:"Fraunces", Georgia, serif; font-weight:600;
+    font-size:clamp(2.1rem, 7vw, 2.9rem); line-height:0.98; margin:0; text-wrap:balance;
+  }
+  h2{ font-family:"Fraunces", Georgia, serif; font-weight:600; font-size:1.3rem; margin:0 0 4px; }
+  .lede{ margin:10px 0 0; color:var(--text-dim); font-size:0.95rem; max-width:58ch; }
+  .sub{ margin:0 0 14px; color:var(--text-dim); font-size:0.88rem; max-width:62ch; }
+  section{ margin-top:34px; }
+
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:18px; box-shadow:0 1px 2px rgba(0,0,0,0.05);
+  }
+  .tag{
+    display:inline-block; font-family:"IBM Plex Mono", monospace; font-size:0.62rem; font-weight:600;
+    letter-spacing:0.06em; text-transform:uppercase; border-radius:99px; padding:3px 8px;
+    background:var(--surface-2); color:var(--text-dim); white-space:nowrap;
+  }
+  .tag.red{ background:var(--accent-soft); color:var(--accent); }
+  .tag.gold{ background:var(--gold-soft); color:var(--gold); }
+  .tag.good{ background:var(--good-soft); color:var(--good); }
+
+  .btn{
+    font-family:"IBM Plex Mono", monospace; font-size:0.76rem; font-weight:600; letter-spacing:0.04em;
+    text-transform:uppercase; background:var(--accent); color:var(--accent-ink);
+    border:1px solid var(--accent); border-radius:8px; padding:11px 16px; cursor:pointer;
+  }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn:active{ transform:scale(0.98); }
+  .btn:disabled{ opacity:0.4; cursor:not-allowed; filter:none; transform:none; }
+  .btn.ghost{ background:transparent; color:var(--accent); }
+
+  /* ---------- Bench Rescue ---------- */
+  .game-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  .pips{ display:flex; gap:4px; }
+  .pip{ width:18px; height:6px; border-radius:3px; background:var(--surface-2); }
+  .pip.on{ background:var(--text-dim); }
+  .pip.g{ background:var(--good); } .pip.y{ background:var(--gold); } .pip.r{ background:var(--accent); }
+  .running{ font-family:"IBM Plex Mono", monospace; font-size:0.8rem; color:var(--text-dim); }
+  .running b{ color:var(--text); }
+
+  .situation{ display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:4px; }
+  .down{ font-family:"Fraunces", Georgia, serif; font-size:3rem; line-height:0.9; color:var(--accent); }
+  .down small{ display:block; font-family:"IBM Plex Mono", monospace; font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); margin-bottom:6px; }
+  .who{ font-size:0.95rem; }
+  .who .sc{ color:var(--text-dim); font-size:0.82rem; }
+  .prompt{ font-size:0.86rem; color:var(--text-dim); margin:10px 0 14px; }
+
+  .sides{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:620px){ .sides{ grid-template-columns:1fr; } }
+  .side h3{ font-family:"IBM Plex Mono", monospace; font-size:0.66rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); margin:0 0 6px; font-weight:600; }
+  .plist{ display:flex; flex-direction:column; gap:4px; }
+  .pl{
+    display:grid; grid-template-columns:42px minmax(0,1fr) 58px; align-items:center; gap:8px;
+    width:100%; text-align:left; font:inherit; color:inherit;
+    background:var(--bg); border:1.5px solid transparent; border-radius:8px; padding:7px 9px; cursor:pointer;
+    transition:border-color .12s, opacity .12s, background .12s;
+  }
+  .pl:hover:not(:disabled){ border-color:var(--border); }
+  .pl:disabled{ cursor:default; }
+  .pl.dim{ opacity:0.35; }
+  .pl.ok{ border-color:var(--border); border-style:dashed; }
+  .pl.sel-in{ border-color:var(--good); border-style:solid; background:var(--good-soft); }
+  .pl.sel-out{ border-color:var(--accent); border-style:solid; background:var(--accent-soft); }
+  .pl.answer{ border-color:var(--gold); border-style:solid; background:var(--gold-soft); }
+  .pl .slot{ font-family:"IBM Plex Mono", monospace; font-size:0.62rem; font-weight:600; color:var(--text-dim); text-align:center; background:var(--surface-2); border-radius:5px; padding:3px 0; }
+  .pl .nm{ font-weight:600; font-size:0.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pl .meta{ font-size:0.7rem; color:var(--text-dim); }
+  .pl .pts{ text-align:right; font-family:"IBM Plex Mono", monospace; font-weight:600; font-size:0.88rem; }
+  .pl .pts.hidden{ color:var(--text-dim); }
+  .pl .pts.pop{ animation:pop .35s ease-out both; }
+  @keyframes pop{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+
+  .actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; align-items:center; }
+  @media (max-width:620px){
+    #game .actions{ position:sticky; bottom:0; background:var(--surface); margin:16px -18px -18px; padding:12px 18px; border-top:1px solid var(--border); border-radius:0 0 12px 12px; }
+    #game .final .actions{ position:static; border:0; margin:0; padding:0; }
+  }
+  .swapline{ font-size:0.84rem; color:var(--text-dim); flex:1 1 220px; }
+  .swapline b{ color:var(--text); }
+
+  .result{ margin-top:16px; border-radius:10px; padding:14px 16px; }
+  .result.g{ background:var(--good-soft); } .result.y{ background:var(--gold-soft); } .result.r{ background:var(--accent-soft); }
+  .result .big{ font-family:"Fraunces", Georgia, serif; font-size:1.4rem; font-weight:600; }
+  .result.g .big{ color:var(--good); } .result.y .big{ color:var(--gold); } .result.r .big{ color:var(--accent); }
+  .result p{ margin:4px 0 0; font-size:0.86rem; }
+
+  .intro p{ margin:0 0 12px; font-size:0.92rem; max-width:60ch; }
+  .best{ font-size:0.8rem; color:var(--text-dim); margin-left:6px; }
+
+  .final{ text-align:center; padding:10px 0; }
+  .final .score{ font-family:"Fraunces", Georgia, serif; font-size:3.4rem; line-height:1; }
+  .final .of{ color:var(--text-dim); font-size:0.9rem; margin-top:4px; }
+  .final .rank{ font-weight:700; margin:12px 0 4px; font-size:1.05rem; }
+  .final .grid{ font-size:1.3rem; letter-spacing:2px; margin:10px 0 14px; }
+  .final .actions{ justify-content:center; }
+
+  .foot{ margin-top:36px; font-size:0.78rem; color:var(--text-dim); }
+  a{ color:var(--accent); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow" id="eyebrow"></p>
+  <h1 id="title"></h1>
+  <p class="lede" id="lede"></p>
+
+  <section>
+    <h2>Bench Rescue</h2>
+    <div class="card" id="game"></div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+const DATA = /*__HB_DATA__*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f2 = n => Number(n).toFixed(2);
+const ELIGIBLE = { QB:["QB"], RB:["RB"], WR:["WR"], TE:["TE"], K:["K"], DEF:["DEF"], FLEX:["RB","WR","TE"] };
+const fits = (benchP, slot) => (ELIGIBLE[slot] || []).includes(benchP.p);
+const WK = DATA.week;
+
+document.title = `Week ${WK} Heartbreak`;
+$("eyebrow").textContent = `${DATA.season} · Week ${WK}`;
+$("title").textContent = `Week ${WK} Heartbreak`;
+$("lede").textContent = `${DATA.games.length} close losses. One bench swap each. Find the best one.`;
+
+/* ================= Bench Rescue ================= */
+const ROUNDS = DATA.games.map(g => {
+  let best = null; const saves = [];
+  g.bench.forEach((b, bi) => g.lineup.forEach((s, si) => {
+    if (!fits(b, s.slot)) return;
+    const gain = b.pts - s.pts;
+    if (gain > g.margin + 1e-9) saves.push({ bi, si, gain });
+    if (!best || gain > best.gain) best = { bi, si, gain };
+  }));
+  return { g, saves, best };
+});
+const N = ROUNDS.length;
+const MAX = ROUNDS.reduce((t, r) => t + (r.saves.length ? 150 : 100), 0);  // 100 for the best swap, +50 if it wins
+const BEST_KEY = `hb-rescue-best-${DATA.season}-w${WK}`;
+const RANKS = [
+  [1.0, "Fantasy savant"], [0.75, "Waiver-wire wizard"], [0.5, "Sunday tinkerer"],
+  [0.25, "Set and forget"], [0, "Heartbreak magnet"],
+];
+let st;
+
+const bestScore = () => Number(localStorage.getItem(BEST_KEY) || 0);
+
+function renderIntro(){
+  const b = bestScore();
+  $("game").innerHTML = `<div class="intro">
+    <p>Take over each losing lineup. Points are hidden. Find the bench swap that gains the most. Bonus if it wins.</p>
+    <button class="btn" id="start">Start</button>${b ? `<span class="best">Best: <b class="num">${b}</b>/${MAX}</span>` : ""}
+  </div>`;
+  $("start").onclick = () => { st = { i: 0, total: 0, marks: [] }; renderRound(); };
+}
+
+const pips = () => `<div class="pips">${ROUNDS.map((_, i) =>
+  `<span class="pip ${st.marks[i] || (i === st.i ? "on" : "")}"></span>`).join("")}</div>`;
+const topBar = () => `${pips()}<span class="running">${st.i + 1}/${N} · <b class="num">${st.total}</b> pts</span>`;
+
+function renderRound(){
+  const g = ROUNDS[st.i].g;
+  st.pick = { bi: null, si: null }; st.done = false;
+  $("game").innerHTML = `
+    <div class="game-top">${topBar()}</div>
+    <div class="situation">
+      <div class="down num"><small>Lost by</small>${f2(g.margin)}</div>
+      <div class="who"><b>${esc(g.loser)}</b> vs ${esc(g.winner)}<br>
+        <span class="sc num">${f2(g.lpts)} – ${f2(g.wpts)}</span></div>
+    </div>
+    <div class="sides" style="margin-top:14px">
+      <div class="side"><h3>Starters</h3><div class="plist" id="starters"></div></div>
+      <div class="side"><h3>Bench</h3><div class="plist" id="bench"></div></div>
+    </div>
+    <div id="result"></div>
+    <div class="actions" id="actions">
+      <span class="swapline" id="swapline"></span>
+      <button class="btn" id="go" disabled>Swap</button>
+    </div>`;
+  $("starters").innerHTML = g.lineup.map((p, i) => playerBtn(p, "s", i)).join("");
+  $("bench").innerHTML = g.bench.length ? g.bench.map((p, i) => playerBtn(p, "b", i)).join("") : `<p class="sub">Empty bench.</p>`;
+  document.querySelectorAll(".pl").forEach(el => el.onclick = () => choose(el.dataset.k, Number(el.dataset.i)));
+  paint();
+  $("go").onclick = resolve;
+}
+
+function playerBtn(p, kind, idx){
+  const meta = [p.p, p.t].filter(Boolean).join(" · ");
+  return `<button class="pl" data-k="${kind}" data-i="${idx}">
+    <span class="slot">${kind === "s" ? p.slot : p.p || "—"}</span>
+    <span><div class="nm">${esc(p.n)}</div><div class="meta">${esc(meta) || "&nbsp;"}</div></span>
+    <span class="pts num hidden">?</span>
+  </button>`;
+}
+
+function choose(kind, i){
+  if (st.done) return;
+  const g = ROUNDS[st.i].g, key = kind === "b" ? "bi" : "si";
+  st.pick[key] = st.pick[key] === i ? null : i;
+  const { bi, si } = st.pick;
+  if (bi !== null && si !== null && !fits(g.bench[bi], g.lineup[si].slot)) st.pick[kind === "b" ? "si" : "bi"] = null;
+  paint();
+}
+
+function paint(){
+  const g = ROUNDS[st.i].g, { bi, si } = st.pick;
+  document.querySelectorAll(".pl").forEach(el => {
+    const i = Number(el.dataset.i), isB = el.dataset.k === "b";
+    el.classList.remove("dim", "ok", "sel-in", "sel-out");
+    if (isB) {
+      if (bi === i) el.classList.add("sel-in");
+      else if (si !== null) el.classList.add(fits(g.bench[i], g.lineup[si].slot) ? "ok" : "dim");
+    } else {
+      if (si === i) el.classList.add("sel-out");
+      else if (bi !== null) el.classList.add(fits(g.bench[bi], g.lineup[i].slot) ? "ok" : "dim");
+    }
+  });
+  $("go").disabled = bi === null || si === null;
+  $("swapline").innerHTML = bi !== null && si !== null
+    ? `<b>${esc(g.bench[bi].n)}</b> in, <b>${esc(g.lineup[si].n)}</b> out`
+    : bi !== null || si !== null ? "Now pick the other half." : "";
+}
+
+function resolve(){
+  const R = ROUNDS[st.i], g = R.g; st.done = true;
+  document.querySelectorAll(".pl").forEach((el, n) => {
+    const p = el.dataset.k === "b" ? g.bench[el.dataset.i] : g.lineup[el.dataset.i];
+    const pts = el.querySelector(".pts");
+    pts.textContent = f2(p.pts); pts.classList.remove("hidden"); pts.classList.add("pop");
+    pts.style.animationDelay = `${n * 25}ms`;
+    el.disabled = true; el.classList.remove("dim", "ok");
+  });
+  const { bi, si } = st.pick, b = g.bench[bi], s = g.lineup[si];
+  const gain = b.pts - s.pts, ns = g.lpts + gain, won = ns > g.wpts + 1e-9;
+  const bestGain = R.best ? R.best.gain : 0, isBest = Math.abs(gain - bestGain) < 1e-6;
+  const pts = (isBest ? 100 : bestGain > 0 ? Math.max(0, Math.round(100 * gain / bestGain)) : 0) + (won ? 50 : 0);
+  const mark = isBest ? "g" : gain > 0 ? "y" : "r";
+  const big = won ? (isBest ? "Perfect save!" : "Saved!") : isBest ? "Best swap. Still lost." : gain > 0 ? "Helped. Still lost." : "Made it worse.";
+  const line = `<span class="num">${gain >= 0 ? "+" : ""}${f2(gain)}</span> → <span class="num">${f2(ns)}–${f2(g.wpts)}</span>`;
+  const bestTxt = isBest || !R.best ? "" : ` Best: <b>${esc(g.bench[R.best.bi].n)}</b> for <b>${esc(g.lineup[R.best.si].n)}</b> (+${f2(bestGain)}).`;
+  const body = line + bestTxt;
+  document.querySelector(`.pl[data-k="b"][data-i="${bi}"]`).classList.add("sel-in");
+  document.querySelector(`.pl[data-k="s"][data-i="${si}"]`).classList.add("sel-out");
+  if (R.best && !isBest) {
+    document.querySelector(`.pl[data-k="b"][data-i="${R.best.bi}"]`).classList.add("answer");
+    document.querySelector(`.pl[data-k="s"][data-i="${R.best.si}"]`).classList.add("answer");
+  }
+  st.wins = (st.wins || 0) + (won ? 1 : 0);
+  st.total += pts; st.marks[st.i] = mark;
+  const last = st.i === N - 1;
+  $("result").innerHTML = `<div class="result ${mark}"><div class="big">${big} <span class="num" style="font-size:0.9rem">+${pts}</span></div><p>${body}</p></div>`;
+  $("actions").innerHTML = `<span class="swapline"></span><button class="btn" id="next">${last ? "Final score" : "Next →"}</button>`;
+  document.querySelector(".game-top").innerHTML = topBar();
+  $("next").onclick = () => { if (last) renderFinal(); else { st.i++; renderRound(); } };
+  $("next").focus({ preventScroll: true });
+}
+
+function renderFinal(){
+  const prev = bestScore();
+  if (st.total > prev) localStorage.setItem(BEST_KEY, String(st.total));
+  const [, title] = RANKS.find(([t]) => st.total / MAX >= t);
+  const emoji = st.marks.map(m => ({ g: "🟩", y: "🟨", r: "🟥" })[m]).join("");
+  $("game").innerHTML = `<div class="final">
+    <div class="score num">${st.total}</div>
+    <div class="of">of ${MAX}${st.total > prev && prev ? " · new best!" : prev ? ` · best ${prev}` : ""}</div>
+    <div class="rank">${title}</div>
+    <div class="of">Flipped ${st.wins || 0} of ${N} losses</div>
+    <div class="grid">${emoji}</div>
+    <div class="actions"><button class="btn" id="share">Copy result</button><button class="btn ghost" id="again">Again</button></div>
+  </div>`;
+  $("share").onclick = async () => {
+    const text = `Week ${WK} Bench Rescue: ${st.total}/${MAX}, flipped ${st.wins || 0}/${N}\n${emoji}\n${location.href.split("#")[0]}`;
+    try { await navigator.clipboard.writeText(text); $("share").textContent = "Copied!"; }
+    catch { prompt("Copy your result:", text); }
+  };
+  $("again").onclick = renderIntro;
+}
+
+renderIntro();
+
+$("foot").innerHTML = `Losses by under ${DATA.close} points. Sleeper league scoring. Built ${esc(DATA.built)}. <a href="index.html">Scoreboard</a>`;
+</script>
+</body>
+</html>
