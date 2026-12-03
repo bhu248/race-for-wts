@@ -218,10 +218,13 @@ function exact(){
   const K = open.length, w = new Array(NT);
   // settled: some win/loss outcome puts the team clearly in or clearly out on record alone.
   // A team never settled sits tied at the cut in every outcome, so only points for decides it.
-  const res = T.map(() => ({ canIn: false, mustIn: true, canBye: false, mustBye: true, settled: false }));
+  // own[n]: the same can/must, limited to outcomes where the team wins n of its own open games.
+  const res = T.map(() => ({ canIn: false, mustIn: true, canBye: false, mustBye: true, settled: false,
+    own: [0, 1, 2].map(() => ({ canIn: false, mustIn: true })) }));
+  const won = new Array(NT);
   for (let mask = 0; mask < (1 << K); mask++){
-    for (let i = 0; i < NT; i++) w[i] = w0[i];
-    for (let k = 0; k < K; k++){ const g = open[k]; w[(mask >> k) & 1 ? GB[g] : GA[g]] += 2; }
+    for (let i = 0; i < NT; i++){ w[i] = w0[i]; won[i] = 0; }
+    for (let k = 0; k < K; k++){ const g = open[k], x = (mask >> k) & 1 ? GB[g] : GA[g]; w[x] += 2; won[x]++; }
     for (let i = 0; i < NT; i++){
       let above = 0, tied = 0;
       for (let j = 0; j < NT; j++){ if (j === i) continue; if (w[j] > w[i]) above++; else if (w[j] === w[i]) tied++; }
@@ -229,6 +232,9 @@ function exact(){
       if (above < D.spots) r.canIn = true;
       if (above + tied >= D.spots) r.mustIn = false;
       if (above >= D.spots || above + tied < D.spots) r.settled = true;
+      const o = r.own[Math.min(won[i], 2)];
+      if (above < D.spots) o.canIn = true;
+      if (above + tied >= D.spots) o.mustIn = false;
       if (above < D.byes) r.canBye = true;
       if (above + tied >= D.byes) r.mustBye = false;
     }
@@ -311,7 +317,10 @@ function finalRecord(i){
 }
 
 // A team that can still mathematically get in never reads as a flat 0%.
-const alive = (p, can) => can && p < 0.005 ? "<1%" : pct(p);
+// Odds text that never overstates the sim: 100% only for an exact clinch, 0% only for exact
+// elimination. A team the sim always (or never) put in, but that isn't mathematically settled,
+// reads ">99%" (or "<1%"): a points-for tiebreak can still, in principle, go the other way.
+const odds = (p, can, must) => must ? "100%" : !can ? "0%" : p > 0.995 ? ">99%" : p < 0.005 ? "<1%" : `${Math.round(p * 100)}%`;
 
 function delta(now, was){
   if (was === undefined || Math.abs(now - was) < 0.005) return "";
@@ -333,8 +342,8 @@ function renderStandings(){
       <td class="tname">${esc(short(t.name))}${status(i)}</td>
       <td class="rec num">${rec(t.w, t.l, t.t)}${fr ? ` <span class="to">→ ${fr}</span>` : ""}</td>
       <td class="r num pfc">${t.pf.toFixed(1)}</td>
-      <td class="pct"><div class="meter"><span class="bar"><i style="width:${inP * 100}%"></i><b style="width:${byeP * 100}%"></b></span><span class="num">${alive(inP, EX[i].canIn)}${delta(inP, prev ? prev.inP[i] : undefined)}</span></div></td>
-      <td class="r num">${alive(byeP, EX[i].canBye)}${delta(byeP, prev ? prev.byeP[i] : undefined)}</td>
+      <td class="pct"><div class="meter"><span class="bar"><i style="width:${inP * 100}%"></i><b style="width:${byeP * 100}%"></b></span><span class="num">${odds(inP, EX[i].canIn, EX[i].mustIn)}${delta(inP, prev ? prev.inP[i] : undefined)}</span></div></td>
+      <td class="r num">${odds(byeP, EX[i].canBye, EX[i].mustBye)}${delta(byeP, prev ? prev.byeP[i] : undefined)}</td>
     </tr>`;
   }).join("");
   document.querySelectorAll("tr.team").forEach(tr => tr.onclick = () => setFocus(Number(tr.dataset.i)));
@@ -373,8 +382,8 @@ function renderFocus(){
   const i = focus, e = EX[i], t = T[i];
   $("ftitle").textContent = `What ${short(t.name)} needs`;
   html += `<div class="headline">
-    <div><small>Playoffs</small><div class="big num">${pct(SIM.inP[i])}</div></div>
-    <div><small>Bye</small><div class="big num">${pct(SIM.byeP[i])}</div></div>
+    <div><small>Playoffs</small><div class="big num">${odds(SIM.inP[i], e.canIn, e.mustIn)}</div></div>
+    <div><small>Bye</small><div class="big num">${odds(SIM.byeP[i], e.canBye, e.mustBye)}</div></div>
     <div>${status(i)}</div></div>`;
 
   const myOpen = G.map((g, k) => k).filter(k => !pick[k] && (GA[k] === i || GB[k] === i));
@@ -388,8 +397,9 @@ function renderFocus(){
       for (let wins = myOpen.length; wins >= 0; wins--){
         const n = SIM.ownN[i][wins], p = n ? SIM.ownIn[i][wins] / n : null;
         const lbl = myOpen.length === 1 ? (wins ? "Wins" : "Loses") : wins === myOpen.length ? "Wins out" : wins === 0 ? "Loses out" : `Goes ${wins}-${myOpen.length - wins}`;
-        const why = p === null ? "" : p >= 0.9995 ? "In" : p === 0 ? "Out" : p > 0.98 ? "Almost surely in" : "Needs help";
-        html += `<div class="need"><span><span class="lbl">${lbl}</span> <span class="why">${why}</span></span><span class="num">${p === null ? "—" : pct(p)}</span></div>`;
+        const x = e.own[wins];
+        const why = p === null ? "" : x.mustIn ? "In" : !x.canIn ? "Out" : !e.settled ? "Tiebreak" : p > 0.98 ? "Almost surely in" : "Needs help";
+        html += `<div class="need"><span><span class="lbl">${lbl}</span> <span class="why">${why}</span></span><span class="num">${p === null ? "—" : odds(p, x.canIn, x.mustIn)}</span></div>`;
       }
       html += `</div>`;
     }
