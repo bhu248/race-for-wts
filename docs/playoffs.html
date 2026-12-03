@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playoff Picture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eceee6; --surface:#ffffff; --surface-2:#e0e3d8;
+    --text:#1c1f1a; --text-dim:#676b5f;
+    --accent:#1d4f73; --accent-soft:#dbe7f0; --accent-ink:#eef5fb;
+    --good:#1f7a4d; --good-soft:#dcefe3; --good-mid:#8cc5a5;
+    --bad:#9b2c35; --bad-soft:#f4dfe1;
+    --gold:#94670a; --gold-soft:#f5eac9;
+    --border:#d6d8cb;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14171a; --surface:#1d2126; --surface-2:#272c32;
+      --text:#eef1ec; --text-dim:#9ea59a;
+      --accent:#7fb6dc; --accent-soft:#1d3142; --accent-ink:#0d1b26;
+      --good:#52b585; --good-soft:#18302a; --good-mid:#2e6b4d;
+      --bad:#e2848c; --bad-soft:#3a1f23;
+      --gold:#e0b54c; --gold-soft:#3a3018;
+      --border:#323840;
+    }
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Public Sans", ui-sans-serif, system-ui, sans-serif;
+    min-height:100vh; padding:34px 16px 60px; line-height:1.45;
+  }
+  [hidden]{ display:none !important; }
+  .num{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-variant-numeric:tabular-nums; }
+  .wrap{ max-width:980px; margin:0 auto; }
+  .eyebrow{ font-family:"IBM Plex Mono", monospace; font-size:0.66rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent); margin:0 0 6px; }
+  h1{ font-family:"Fraunces", Georgia, serif; font-weight:600; font-size:clamp(2.1rem, 7vw, 2.9rem); line-height:0.98; margin:0; text-wrap:balance; }
+  h2{ font-family:"Fraunces", Georgia, serif; font-weight:600; font-size:1.3rem; margin:0 0 4px; }
+  .lede{ margin:10px 0 0; color:var(--text-dim); font-size:0.95rem; max-width:62ch; }
+  .sub{ margin:0 0 14px; color:var(--text-dim); font-size:0.86rem; max-width:66ch; }
+  section{ margin-top:30px; }
+  .card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05); }
+  .tag{ display:inline-block; font-family:"IBM Plex Mono", monospace; font-size:0.6rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; border-radius:99px; padding:3px 8px; background:var(--surface-2); color:var(--text-dim); white-space:nowrap; }
+  .tag.good{ background:var(--good-soft); color:var(--good); }
+  .tag.bye{ background:var(--accent-soft); color:var(--accent); }
+  .tag.bad{ background:var(--bad-soft); color:var(--bad); }
+  .btn{ font-family:"IBM Plex Mono", monospace; font-size:0.72rem; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; background:var(--accent); color:var(--accent-ink); border:1px solid var(--accent); border-radius:8px; padding:9px 13px; cursor:pointer; }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn:active{ transform:scale(0.98); }
+  .btn.ghost{ background:transparent; color:var(--accent); }
+  .toolbar{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:16px; }
+  .toolbar .note{ font-size:0.8rem; color:var(--text-dim); margin-left:4px; }
+
+  .layout{ display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:18px; align-items:start; }
+  @media (max-width:860px){ .layout{ grid-template-columns:1fr; } }
+
+  /* standings */
+  table{ width:100%; border-collapse:collapse; font-size:0.86rem; }
+  th{ font-family:"IBM Plex Mono", monospace; font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim); font-weight:600; text-align:left; padding:0 6px 8px; }
+  th.r, td.r{ text-align:right; }
+  td{ padding:7px 6px; border-top:1px solid var(--border); vertical-align:middle; }
+  tr.team{ cursor:pointer; }
+  tr.team:hover td{ background:var(--bg); }
+  tr.team.focus td{ background:var(--accent-soft); }
+  tr.cut td{ border-top:2px dashed var(--accent); }
+  tr.out td{ color:var(--text-dim); }
+  .seed{ font-family:"IBM Plex Mono", monospace; font-size:0.72rem; color:var(--text-dim); width:22px; }
+  .tname{ font-weight:600; }
+  .tname .tag{ margin-left:6px; vertical-align:1px; }
+  .rec{ white-space:nowrap; }
+  .rec .to{ color:var(--accent); font-size:0.74rem; }
+  .pct{ width:118px; }
+  .meter{ display:flex; align-items:center; gap:7px; justify-content:flex-end; }
+  .meter .bar{ position:relative; width:58px; height:7px; border-radius:4px; background:var(--surface-2); overflow:hidden; flex:none; }
+  .meter .bar i{ position:absolute; left:0; top:0; bottom:0; background:var(--good-mid); }
+  .meter .bar b{ position:absolute; left:0; top:0; bottom:0; background:var(--accent); }
+  .meter span{ min-width:38px; text-align:right; }
+  .delta{ font-size:0.68rem; margin-left:2px; }
+  .delta.up{ color:var(--good); } .delta.dn{ color:var(--bad); }
+  .tablewrap{ overflow-x:auto; }
+  @media (max-width:560px){
+    body{ padding:26px 10px 50px; } .card{ padding:12px; }
+    .pfc{ display:none; } table{ font-size:0.8rem; } td{ padding:7px 4px; }
+    .pct{ width:auto; } .meter .bar{ width:30px; } .tname .tag{ display:table; margin:3px 0 0; }
+  }
+  .legend{ display:flex; gap:14px; font-size:0.74rem; color:var(--text-dim); margin-top:10px; flex-wrap:wrap; }
+  .legend i{ display:inline-block; width:10px; height:7px; border-radius:2px; margin-right:5px; vertical-align:0; }
+
+  /* games */
+  .weeks{ display:flex; flex-direction:column; gap:16px; }
+  .wk h3{ font-family:"IBM Plex Mono", monospace; font-size:0.66rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); margin:0 0 6px; font-weight:600; }
+  .game{ display:grid; grid-template-columns:1fr auto 1fr; gap:6px; align-items:stretch; margin-bottom:6px; }
+  .game.mine .side{ border-color:var(--accent); }
+  .vs{ align-self:center; font-family:"IBM Plex Mono", monospace; font-size:0.62rem; color:var(--text-dim); }
+  .side{ font:inherit; color:inherit; text-align:left; background:var(--bg); border:1.5px solid transparent; border-radius:8px; padding:7px 9px; cursor:pointer; display:flex; flex-direction:column; gap:1px; min-width:0; transition:background .12s, border-color .12s, opacity .12s; }
+  .side.b{ text-align:right; }
+  .side:hover{ border-color:var(--border); }
+  .side .n{ font-weight:600; font-size:0.84rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .side .m{ font-size:0.7rem; color:var(--text-dim); }
+  .side.win{ background:var(--good-soft); border-color:var(--good); border-style:solid; }
+  .side.win .m{ color:var(--good); }
+  .side.win.auto{ background:transparent; border-style:dashed; }
+  .side.lose{ opacity:0.45; }
+  .live{ grid-column:1 / -1; font-size:0.7rem; color:var(--gold); text-align:center; margin-top:-2px; }
+
+  /* focus panel */
+  select{ font:inherit; font-size:0.9rem; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); max-width:100%; }
+  .needs{ margin:14px 0 4px; display:flex; flex-direction:column; gap:6px; }
+  .need{ display:flex; justify-content:space-between; gap:10px; align-items:center; background:var(--bg); border-radius:8px; padding:8px 10px; font-size:0.86rem; }
+  .need .lbl{ font-weight:600; }
+  .need .why{ font-size:0.76rem; color:var(--text-dim); }
+  .big{ font-family:"Fraunces", Georgia, serif; font-size:2.4rem; line-height:1; }
+  .headline{ display:flex; gap:22px; align-items:flex-end; margin-top:14px; flex-wrap:wrap; }
+  .headline small{ display:block; font-family:"IBM Plex Mono", monospace; font-size:0.6rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); margin-bottom:4px; }
+  .root{ list-style:none; padding:0; margin:8px 0 0; display:flex; flex-direction:column; gap:4px; }
+  .root li{ display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:8px; align-items:center; font-size:0.84rem; padding:5px 2px; border-top:1px solid var(--border); }
+  .root .wkl{ font-family:"IBM Plex Mono", monospace; font-size:0.62rem; color:var(--text-dim); }
+  .root .sw{ font-family:"IBM Plex Mono", monospace; font-size:0.76rem; color:var(--good); white-space:nowrap; }
+  h4{ font-family:"IBM Plex Mono", monospace; font-size:0.64rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); margin:18px 0 2px; font-weight:600; }
+
+  .foot{ margin-top:34px; font-size:0.76rem; color:var(--text-dim); max-width:80ch; }
+  a{ color:var(--accent); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow" id="eyebrow"></p>
+  <h1>Playoff Picture</h1>
+  <p class="lede" id="lede"></p>
+  <div class="toolbar">
+    <button class="btn" id="sim">Simulate the rest</button>
+    <button class="btn ghost" id="reset">Clear picks</button>
+    <button class="btn ghost" id="share">Copy link</button>
+    <span class="note" id="picknote"></span>
+  </div>
+
+  <div class="layout">
+    <section>
+      <h2>Standings</h2>
+      <p class="sub">Odds update as you pick. Tap a team to see what it needs.</p>
+      <div class="card">
+        <div class="tablewrap"><table>
+          <thead><tr><th></th><th>Team</th><th>Record</th><th class="r pfc">PF</th><th class="r">Playoffs</th><th class="r">Bye</th></tr></thead>
+          <tbody id="standings"></tbody>
+        </table></div>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>Bye (top <span id="nbye"></span>)</span>
+          <span><i style="background:var(--good-mid)"></i>Makes playoffs, no bye</span>
+          <span>Order: wins, then points for. Dashed line = playoff cut.</span>
+        </div>
+      </div>
+
+      <section>
+        <h2 id="ftitle">What it takes</h2>
+        <div class="card" id="focus"></div>
+      </section>
+    </section>
+
+    <section>
+      <h2>Remaining games</h2>
+      <p class="sub">Tap a team to pick it. Tap again to clear. Percent is each side's chance to win.</p>
+      <div class="weeks" id="weeks"></div>
+    </section>
+  </div>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+const D = {"season":"2026","spots":6,"byes":2,"lastReg":14,"playoffStart":15,"sigma":20.36,"teams":[{"id":1,"name":"Pharaoh Joe","w":9,"l":3,"t":0,"pf":1276.12,"mu":106.33},{"id":2,"name":"vnkn","w":8,"l":4,"t":0,"pf":1379.62,"mu":112.8},{"id":3,"name":"bigBurger221","w":5,"l":7,"t":0,"pf":1300.86,"mu":107.88},{"id":4,"name":"Claude Antonelli","w":3,"l":9,"t":0,"pf":1151.38,"mu":98.54},{"id":5,"name":"Moik","w":4,"l":8,"t":0,"pf":1225.0,"mu":103.14},{"id":6,"name":"Hakuna Matata","w":5,"l":7,"t":0,"pf":1308.64,"mu":108.37},{"id":7,"name":"Chaffers Eats Ass","w":4,"l":8,"t":0,"pf":1017.78,"mu":90.19},{"id":8,"name":"Volkswagen Jettas","w":5,"l":7,"t":0,"pf":1340.54,"mu":110.36},{"id":9,"name":"BigWangs","w":10,"l":2,"t":0,"pf":1399.58,"mu":114.05},{"id":10,"name":"lynnbear","w":6,"l":6,"t":0,"pf":1240.18,"mu":104.09},{"id":11,"name":"SgtGigglesIV","w":7,"l":5,"t":0,"pf":1274.92,"mu":106.26},{"id":12,"name":"Team Mehta","w":3,"l":9,"t":0,"pf":1088.56,"mu":94.61},{"id":13,"name":"williamaz","w":4,"l":8,"t":0,"pf":1183.3,"mu":100.53},{"id":14,"name":"Anon Akron Billionaire","w":11,"l":1,"t":0,"pf":1673.02,"mu":131.14}],"games":[{"week":13,"a":1,"b":14},{"week":13,"a":2,"b":9},{"week":13,"a":3,"b":8},{"week":13,"a":4,"b":12},{"week":13,"a":5,"b":13},{"week":13,"a":6,"b":7},{"week":13,"a":10,"b":11},{"week":14,"a":1,"b":12},{"week":14,"a":2,"b":6},{"week":14,"a":3,"b":11},{"week":14,"a":4,"b":8},{"week":14,"a":5,"b":9},{"week":14,"a":7,"b":14},{"week":14,"a":10,"b":13}],"built":"2026-12-03 20:46 UTC"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SIMS = 20000;
+const T = D.teams, NT = T.length, G = D.games, NG = G.length;
+const idx = {}; T.forEach((t, i) => idx[t.id] = i);
+const GA = G.map(g => idx[g.a]), GB = G.map(g => idx[g.b]);
+const BASEW = T.map(t => 2 * t.w + t.t);  // wins in half-wins, so a past tie is one unit
+const short = n => n.length > 22 ? n.slice(0, 21) + "…" : n;
+const rec = (w, l, t) => `${w}-${l}${t ? "-" + t : ""}`;
+const pct = p => p >= 0.9995 ? "100%" : p > 0 && p < 0.005 ? "<1%" : p > 0.995 && p < 1 ? ">99%" : `${Math.round(p * 100)}%`;
+
+// P(a beats b) with each weekly score ~ Normal(mu, sigma).
+function erf(x){ const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x);
+  return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); }
+const winP = (a, b) => 0.5 * (1 + erf((T[a].mu - T[b].mu) / (D.sigma * Math.SQRT2 * Math.SQRT2)));
+
+/* ---------- state ---------- */
+// pick[g]: 0 = open, 1 = team a wins, 2 = team b wins
+// auto[g]: true when that pick came from "Simulate", so the next click may re-roll it
+let pick = new Array(NG).fill(0), auto = new Array(NG).fill(false);
+let focus = null, prev = null;
+function readHash(){
+  // a/b = your pick, A/B = simulated pick, - = open
+  const m = location.hash.match(/p=([abAB-]+)/);
+  if (m && m[1].length === NG){
+    pick = [...m[1]].map(c => "aA".includes(c) ? 1 : "bB".includes(c) ? 2 : 0);
+    auto = [...m[1]].map(c => c === "A" || c === "B");
+  }
+  const f = location.hash.match(/t=(\d+)/);
+  if (f && idx[f[1]] !== undefined) focus = idx[f[1]];
+}
+function writeHash(){
+  const p = pick.map((v, k) => { const c = v === 1 ? "a" : v === 2 ? "b" : "-"; return auto[k] ? c.toUpperCase() : c; }).join("");
+  history.replaceState(null, "", `#p=${p}${focus !== null ? "&t=" + T[focus].id : ""}`);
+}
+
+/* ---------- exact: enumerate every win/loss outcome of the open games ---------- */
+// For each team: can it still make it / is it guaranteed (PF tiebreaks treated as unknown).
+function exact(){
+  const open = []; const w0 = BASEW.slice();
+  G.forEach((g, i) => { if (pick[i] === 1) w0[GA[i]] += 2; else if (pick[i] === 2) w0[GB[i]] += 2; else open.push(i); });
+  const K = open.length, w = new Array(NT);
+  const res = T.map(() => ({ canIn: false, mustIn: true, canBye: false, mustBye: true }));
+  for (let mask = 0; mask < (1 << K); mask++){
+    for (let i = 0; i < NT; i++) w[i] = w0[i];
+    for (let k = 0; k < K; k++){ const g = open[k]; w[(mask >> k) & 1 ? GB[g] : GA[g]] += 2; }
+    for (let i = 0; i < NT; i++){
+      let above = 0, tied = 0;
+      for (let j = 0; j < NT; j++){ if (j === i) continue; if (w[j] > w[i]) above++; else if (w[j] === w[i]) tied++; }
+      const r = res[i];
+      if (above < D.spots) r.canIn = true;
+      if (above + tied >= D.spots) r.mustIn = false;
+      if (above < D.byes) r.canBye = true;
+      if (above + tied >= D.byes) r.mustBye = false;
+    }
+  }
+  return res;
+}
+
+/* ---------- Monte Carlo: scores drawn per team, so PF tiebreaks resolve for real ---------- */
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function simulate(){
+  const R = rng(20261203); let spare = null;
+  const gauss = () => { if (spare !== null){ const s = spare; spare = null; return s; }
+    let u = 0; while (u === 0) u = R(); const v = R(), m = Math.sqrt(-2 * Math.log(u));
+    spare = m * Math.sin(2 * Math.PI * v); return m * Math.cos(2 * Math.PI * v); };
+  const inC = new Float64Array(NT), byeC = new Float64Array(NT);
+  // cond[g][side][team]: playoff / bye count when open game g goes to side (0 = a, 1 = b)
+  const condIn = [], condBye = [], condN = [];
+  for (let g = 0; g < NG; g++){ condIn.push([new Float64Array(NT), new Float64Array(NT)]); condBye.push([new Float64Array(NT), new Float64Array(NT)]); condN.push([0, 0]); }
+  // by own wins in open games: ownN[team][w], ownIn[team][w]
+  const ownN = T.map(() => new Float64Array(3)), ownIn = T.map(() => new Float64Array(3));
+  const w = new Float64Array(NT), pf = new Float64Array(NT), own = new Int8Array(NT), order = T.map((_, i) => i);
+  const winner = new Int8Array(NG), seeded = new Int8Array(NT);
+  for (let s = 0; s < SIMS; s++){
+    for (let i = 0; i < NT; i++){ w[i] = BASEW[i]; pf[i] = T[i].pf; own[i] = 0; }
+    for (let g = 0; g < NG; g++){
+      const a = GA[g], b = GB[g];
+      let sa = T[a].mu + D.sigma * gauss(), sb = T[b].mu + D.sigma * gauss();
+      if (pick[g]){
+        // Condition on the picked winner: redraw until the scores agree, swap if it never does.
+        let tries = 0; const want = pick[g] === 1;
+        while ((sa > sb) !== want && ++tries < 25){ sa = T[a].mu + D.sigma * gauss(); sb = T[b].mu + D.sigma * gauss(); }
+        if ((sa > sb) !== want){ const x = sa; sa = sb; sb = x; }
+      }
+      sa = Math.max(0, sa); sb = Math.max(0, sb);
+      pf[a] += sa; pf[b] += sb;
+      const bw = sb > sa; winner[g] = bw ? 1 : 0;
+      w[bw ? b : a] += 2;
+      if (!pick[g]) own[bw ? b : a]++;
+    }
+    order.sort((x, y) => w[y] - w[x] || pf[y] - pf[x]);
+    for (let r = 0; r < NT; r++) seeded[order[r]] = r;
+    for (let i = 0; i < NT; i++){
+      const isIn = seeded[i] < D.spots, isBye = seeded[i] < D.byes;
+      if (isIn) inC[i]++; if (isBye) byeC[i]++;
+      const o = Math.min(own[i], 2); ownN[i][o]++; if (isIn) ownIn[i][o]++;
+    }
+    for (let g = 0; g < NG; g++){
+      if (pick[g]) continue;
+      const side = winner[g]; condN[g][side]++;
+      const ci = condIn[g][side], cb = condBye[g][side];
+      for (let i = 0; i < NT; i++){ if (seeded[i] < D.spots) ci[i]++; if (seeded[i] < D.byes) cb[i]++; }
+    }
+  }
+  return { inP: [...inC].map(c => c / SIMS), byeP: [...byeC].map(c => c / SIMS), condIn, condBye, condN, ownN, ownIn };
+}
+
+/* ---------- render ---------- */
+let EX, SIM;
+function recompute(){ EX = exact(); SIM = simulate(); }
+
+function status(i){
+  const e = EX[i];
+  if (e.mustBye) return `<span class="tag bye">Clinched bye</span>`;
+  if (e.mustIn) return `<span class="tag good">Clinched</span>`;
+  if (!e.canIn) return `<span class="tag bad">Out</span>`;
+  return "";
+}
+
+function finalRecord(i){
+  // Shown only once every remaining game for this team has a pick.
+  let w = T[i].w, l = T[i].l, any = false;
+  for (let g = 0; g < NG; g++){
+    if (GA[g] !== i && GB[g] !== i) continue;
+    if (!pick[g]) return null;
+    any = true; ((pick[g] === 1) === (GA[g] === i)) ? w++ : l++;
+  }
+  return any ? rec(w, l, T[i].t) : null;
+}
+
+// A team that can still mathematically get in never reads as a flat 0%.
+const alive = (p, can) => can && p < 0.005 ? "<1%" : pct(p);
+
+function delta(now, was){
+  if (was === undefined || Math.abs(now - was) < 0.005) return "";
+  const d = Math.round((now - was) * 100);
+  if (!d) return "";
+  return `<span class="delta ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"}${Math.abs(d)}</span>`;
+}
+
+function renderStandings(){
+  // Standings order as of now plus any picked results: wins, then points for (Sleeper's seeding).
+  const w = BASEW.slice();
+  G.forEach((g, k) => { if (pick[k]) w[pick[k] === 1 ? GA[k] : GB[k]] += 2; });
+  const rows = T.map((t, i) => i).sort((a, b) => w[b] - w[a] || T[b].pf - T[a].pf);
+  $("standings").innerHTML = rows.map((i, r) => {
+    const t = T[i], fr = finalRecord(i), inP = SIM.inP[i], byeP = SIM.byeP[i];
+    const cls = ["team", focus === i ? "focus" : "", r === D.spots ? "cut" : "", !EX[i].canIn ? "out" : ""].join(" ");
+    return `<tr class="${cls}" data-i="${i}">
+      <td class="seed">${r + 1}</td>
+      <td class="tname">${esc(short(t.name))}${status(i)}</td>
+      <td class="rec num">${rec(t.w, t.l, t.t)}${fr ? ` <span class="to">→ ${fr}</span>` : ""}</td>
+      <td class="r num pfc">${t.pf.toFixed(1)}</td>
+      <td class="pct"><div class="meter"><span class="bar"><i style="width:${inP * 100}%"></i><b style="width:${byeP * 100}%"></b></span><span class="num">${alive(inP, EX[i].canIn)}${delta(inP, prev ? prev.inP[i] : undefined)}</span></div></td>
+      <td class="r num">${alive(byeP, EX[i].canBye)}${delta(byeP, prev ? prev.byeP[i] : undefined)}</td>
+    </tr>`;
+  }).join("");
+  document.querySelectorAll("tr.team").forEach(tr => tr.onclick = () => setFocus(Number(tr.dataset.i)));
+}
+
+function sideBtn(g, s){
+  const ti = s ? GB[g] : GA[g], oi = s ? GA[g] : GB[g], p = pick[g];
+  const cls = ["side", s ? "b" : "a", p === s + 1 ? "win" : p ? "lose" : "", p && auto[g] ? "auto" : ""].join(" ");
+  const t = T[ti];
+  return `<button class="${cls}" data-g="${g}" data-s="${s + 1}">
+    <span class="n">${esc(t.name)}</span>
+    <span class="m num">${rec(t.w, t.l, t.t)} · ${p === s + 1 ? (auto[g] ? "simulated" : "picked") : p ? "&nbsp;" : pct(winP(ti, oi))}</span>
+  </button>`;
+}
+
+function renderGames(){
+  const weeks = [...new Set(G.map(g => g.week))];
+  $("weeks").innerHTML = weeks.length ? weeks.map(wk => `<div class="wk"><h3>Week ${wk}</h3>${
+    G.map((g, i) => g.week !== wk ? "" : `<div class="game${focus !== null && (GA[i] === focus || GB[i] === focus) ? " mine" : ""}">
+      ${sideBtn(i, 0)}<span class="vs">vs</span>${sideBtn(i, 1)}
+      ${g.live ? `<div class="live num">In progress: ${g.live[0].toFixed(1)} – ${g.live[1].toFixed(1)}</div>` : ""}
+    </div>`).join("")}</div>`).join("")
+    : `<div class="card"><p class="sub" style="margin:0">The regular season is over. These are the final standings.</p></div>`;
+  document.querySelectorAll(".side").forEach(b => b.onclick = () => {
+    const g = Number(b.dataset.g), s = Number(b.dataset.s);
+    // Tapping a simulated winner keeps it as your own pick; tapping your own pick clears it.
+    pick[g] = pick[g] === s && !auto[g] ? 0 : s; auto[g] = false; update();
+  });
+}
+
+function renderFocus(){
+  const opts = T.map((t, i) => i).sort((a, b) => BASEW[b] - BASEW[a] || T[b].pf - T[a].pf)
+    .map(i => `<option value="${i}"${focus === i ? " selected" : ""}>${esc(T[i].name)} (${rec(T[i].w, T[i].l, T[i].t)})</option>`).join("");
+  let html = `<select id="pickteam"><option value="">Choose a team…</option>${opts}</select>`;
+  if (focus === null){ $("ftitle").textContent = "What it takes"; $("focus").innerHTML = html + `<p class="sub" style="margin:12px 0 0">See what a team needs and which other games to root for.</p>`; bindSelect(); return; }
+  const i = focus, e = EX[i], t = T[i];
+  $("ftitle").textContent = `What ${short(t.name)} needs`;
+  html += `<div class="headline">
+    <div><small>Playoffs</small><div class="big num">${pct(SIM.inP[i])}</div></div>
+    <div><small>Bye</small><div class="big num">${pct(SIM.byeP[i])}</div></div>
+    <div>${status(i)}</div></div>`;
+
+  const myOpen = G.map((g, k) => k).filter(k => !pick[k] && (GA[k] === i || GB[k] === i));
+  if (!e.canIn) html += `<p class="sub" style="margin:14px 0 0">Can't finish in the top ${D.spots} anymore.</p>`;
+  else if (e.mustBye) html += `<p class="sub" style="margin:14px 0 0">Locked into a top-${D.byes} seed.</p>`;
+  else if (e.mustIn && !e.canBye) html += `<p class="sub" style="margin:14px 0 0">In the playoffs, but can't reach a top-${D.byes} seed for a bye.</p>`;
+  else {
+    if (myOpen.length){
+      html += `<h4>By its own results</h4><div class="needs">`;
+      for (let wins = myOpen.length; wins >= 0; wins--){
+        const n = SIM.ownN[i][wins], p = n ? SIM.ownIn[i][wins] / n : null;
+        const lbl = myOpen.length === 1 ? (wins ? "Wins" : "Loses") : wins === myOpen.length ? "Wins out" : wins === 0 ? "Loses out" : `Goes ${wins}-${myOpen.length - wins}`;
+        const why = p === null ? "" : p >= 0.9995 ? "In" : p === 0 ? "Out" : p > 0.98 ? "Almost surely in" : "Needs help";
+        html += `<div class="need"><span><span class="lbl">${lbl}</span> <span class="why">${why}</span></span><span class="num">${p === null ? "—" : pct(p)}</span></div>`;
+      }
+      html += `</div>`;
+    }
+    // Rooting guide: every open game, ranked by how much its result moves this team's odds.
+    const useBye = e.mustIn, cond = useBye ? SIM.condBye : SIM.condIn;
+    const guide = [];
+    G.forEach((g, k) => {
+      if (pick[k]) return;
+      const [na, nb] = SIM.condN[k]; if (!na || !nb) return;
+      const pa = cond[k][0][i] / na, pb = cond[k][1][i] / nb, d = pa - pb;
+      if (Math.abs(d) < 0.01) return;
+      guide.push({ k, side: d > 0 ? 0 : 1, d: Math.abs(d), mine: GA[k] === i || GB[k] === i });
+    });
+    guide.sort((x, y) => y.d - x.d);
+    html += `<h4>Root for (${useBye ? "bye odds" : "playoff odds"})</h4>`;
+    html += guide.length ? `<ul class="root">${guide.map(r => {
+      const win = r.side ? GB[r.k] : GA[r.k], lose = r.side ? GA[r.k] : GB[r.k];
+      return `<li><span class="wkl">WK ${G[r.k].week}</span><span><b>${esc(short(T[win].name))}</b> over ${esc(short(T[lose].name))}</span><span class="sw">+${Math.round(r.d * 100)}%</span></li>`;
+    }).join("")}</ul>
+    <div class="toolbar"><button class="btn" id="rootall">Pick all of these</button><span class="note">% = how much that result raises the odds</span></div>`
+    : `<p class="sub" style="margin:6px 0 0">No open game moves these odds by 1% or more.</p>`;
+    $("focus").innerHTML = html; bindSelect();
+    const ra = $("rootall");
+    if (ra) ra.onclick = () => { guide.forEach(r => { pick[r.k] = r.side + 1; auto[r.k] = false; }); update(); };
+    return;
+  }
+  $("focus").innerHTML = html; bindSelect();
+}
+function bindSelect(){ $("pickteam").onchange = ev => setFocus(ev.target.value === "" ? null : Number(ev.target.value)); }
+function setFocus(i){ focus = i; renderStandings(); renderGames(); renderFocus(); writeHash();
+  if (i !== null && window.innerWidth < 860) $("focus").scrollIntoView({ behavior: "smooth", block: "start" }); }
+
+function update(){
+  prev = SIM; recompute();
+  renderStandings(); renderGames(); renderFocus(); writeHash();
+  renderNote();
+}
+
+/* ---------- boot ---------- */
+const weeksLeft = [...new Set(G.map(g => g.week))];
+$("eyebrow").textContent = weeksLeft.length
+  ? `${D.season} · ${weeksLeft.length > 1 ? `Weeks ${weeksLeft[0]}–${weeksLeft[weeksLeft.length - 1]}` : `Week ${weeksLeft[0]}`} left`
+  : `${D.season} · Regular season final`;
+$("lede").textContent = `${D.spots} of ${NT} teams make it. The top ${D.byes} get a bye. Playoffs start week ${D.playoffStart}. Pick winners and watch the odds move.`;
+$("nbye").textContent = D.byes;
+// Fills every open game and re-rolls every earlier simulated one; your own picks stay put.
+$("sim").onclick = () => {
+  const R = Math.random;
+  G.forEach((g, k) => { if (!pick[k] || auto[k]){ pick[k] = R() < winP(GA[k], GB[k]) ? 1 : 2; auto[k] = true; } });
+  update();
+};
+$("reset").onclick = () => { pick.fill(0); auto.fill(false); update(); };
+function renderNote(){
+  const mine = pick.filter((v, k) => v && !auto[k]).length, sim = pick.filter((v, k) => v && auto[k]).length;
+  $("picknote").textContent = [mine && `${mine} picked`, sim && `${sim} simulated`].filter(Boolean).join(", ");
+  $("sim").textContent = sim ? "Re-roll" : "Simulate the rest";
+}
+$("share").onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href); $("share").textContent = "Copied!"; }
+  catch { prompt("Copy this link:", location.href); }
+  setTimeout(() => $("share").textContent = "Copy link", 1500);
+};
+if (!NG) ["sim", "reset"].forEach(id => $(id).hidden = true);
+readHash();
+recompute(); renderStandings(); renderGames(); renderFocus();
+renderNote();
+$("foot").innerHTML = `Seeding: wins, then total points for (league settings, no divisions). “Clinched” and “Out” are exact: they hold for every possible result of the unpicked games, even if every points-for tiebreak goes the wrong way. Percentages come from ${SIMS.toLocaleString()} simulations. Each team's weekly score is drawn from its season average (pulled a little toward the league's ${(T.reduce((a, t) => a + t.mu, 0) / NT).toFixed(0)}) with a ${D.sigma.toFixed(0)}-point weekly spread. Built ${esc(D.built)}. <a href="index.html">Scoreboard</a>`;
+</script>
+</body>
+</html>
