@@ -49,6 +49,7 @@
   .tag.good{ background:var(--good-soft); color:var(--good); }
   .tag.bye{ background:var(--accent-soft); color:var(--accent); }
   .tag.bad{ background:var(--bad-soft); color:var(--bad); }
+  .tag.tie{ background:var(--gold-soft); color:var(--gold); }
   .btn{ font-family:"IBM Plex Mono", monospace; font-size:0.72rem; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; background:var(--accent); color:var(--accent-ink); border:1px solid var(--accent); border-radius:8px; padding:9px 13px; cursor:pointer; }
   .btn:hover{ filter:brightness(1.08); }
   .btn:active{ transform:scale(0.98); }
@@ -215,7 +216,9 @@ function exact(){
   const open = []; const w0 = BASEW.slice();
   G.forEach((g, i) => { if (pick[i] === 1) w0[GA[i]] += 2; else if (pick[i] === 2) w0[GB[i]] += 2; else open.push(i); });
   const K = open.length, w = new Array(NT);
-  const res = T.map(() => ({ canIn: false, mustIn: true, canBye: false, mustBye: true }));
+  // settled: some win/loss outcome puts the team clearly in or clearly out on record alone.
+  // A team never settled sits tied at the cut in every outcome, so only points for decides it.
+  const res = T.map(() => ({ canIn: false, mustIn: true, canBye: false, mustBye: true, settled: false }));
   for (let mask = 0; mask < (1 << K); mask++){
     for (let i = 0; i < NT; i++) w[i] = w0[i];
     for (let k = 0; k < K; k++){ const g = open[k]; w[(mask >> k) & 1 ? GB[g] : GA[g]] += 2; }
@@ -225,6 +228,7 @@ function exact(){
       const r = res[i];
       if (above < D.spots) r.canIn = true;
       if (above + tied >= D.spots) r.mustIn = false;
+      if (above >= D.spots || above + tied < D.spots) r.settled = true;
       if (above < D.byes) r.canBye = true;
       if (above + tied >= D.byes) r.mustBye = false;
     }
@@ -291,6 +295,7 @@ function status(i){
   if (e.mustBye) return `<span class="tag bye">Clinched bye</span>`;
   if (e.mustIn) return `<span class="tag good">Clinched</span>`;
   if (!e.canIn) return `<span class="tag bad">Out</span>`;
+  if (!e.settled) return `<span class="tag tie" title="Tied on record at the playoff line: total points for decides it">Tiebreak</span>`;
   return "";
 }
 
@@ -377,6 +382,7 @@ function renderFocus(){
   else if (e.mustBye) html += `<p class="sub" style="margin:14px 0 0">Locked into a top-${D.byes} seed.</p>`;
   else if (e.mustIn && !e.canBye) html += `<p class="sub" style="margin:14px 0 0">In the playoffs, but can't reach a top-${D.byes} seed for a bye.</p>`;
   else {
+    if (!e.mustIn && !e.settled) html += `<p class="sub" style="margin:14px 0 0">Tied on record at the playoff line, so total points for decides it. The percentage is its chance to come out ahead.</p>`;
     if (myOpen.length){
       html += `<h4>By its own results</h4><div class="needs">`;
       for (let wins = myOpen.length; wins >= 0; wins--){
@@ -450,7 +456,7 @@ if (!NG) ["sim", "reset"].forEach(id => $(id).hidden = true);
 readHash();
 recompute(); renderStandings(); renderGames(); renderFocus();
 renderNote();
-$("foot").innerHTML = `Seeding: wins, then total points for (league settings, no divisions). “Clinched” and “Out” are exact: they hold for every possible result of the unpicked games, even if every points-for tiebreak goes the wrong way. Percentages come from ${SIMS.toLocaleString()} simulations. Each team's weekly score is drawn from its season average (pulled a little toward the league's ${(T.reduce((a, t) => a + t.mu, 0) / NT).toFixed(0)}) with a ${D.sigma.toFixed(0)}-point weekly spread. Built ${esc(D.built)}. <a href="index.html">Scoreboard</a>`;
+$("foot").innerHTML = `Seeding: wins, then total points for (league settings, no divisions). “Clinched” and “Out” are exact: they hold for every possible result of the unpicked games, even if every points-for tiebreak goes the wrong way. “Tiebreak” means the team ends up tied on record at the playoff line however the unpicked games go, so points for decides it. Percentages come from ${SIMS.toLocaleString()} simulations. Each team's weekly score is drawn from its season average (pulled a little toward the league's ${(T.reduce((a, t) => a + t.mu, 0) / NT).toFixed(0)}) with a ${D.sigma.toFixed(0)}-point weekly spread. Built ${esc(D.built)}. <a href="index.html">Scoreboard</a>`;
 </script>
 </body>
 </html>
