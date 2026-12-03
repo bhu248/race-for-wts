@@ -152,6 +152,7 @@
         <div class="legend">
           <span><i style="background:var(--accent)"></i>Bye (top <span id="nbye"></span>)</span>
           <span><i style="background:var(--good-mid)"></i>Makes playoffs, no bye</span>
+          <span>▲▼ = change from today's odds, before any picks.</span>
           <span>Order: wins, then points for. Dashed line = playoff cut.</span>
         </div>
       </div>
@@ -194,7 +195,7 @@ const winP = (a, b) => 0.5 * (1 + erf((T[a].mu - T[b].mu) / (D.sigma * Math.SQRT
 // pick[g]: 0 = open, 1 = team a wins, 2 = team b wins
 // auto[g]: true when that pick came from "Simulate", so the next click may re-roll it
 let pick = new Array(NG).fill(0), auto = new Array(NG).fill(false);
-let focus = null, prev = null;
+let focus = null;
 function readHash(){
   // a/b = your pick, A/B = simulated pick, - = open
   const m = location.hash.match(/p=([abAB-]+)/);
@@ -295,6 +296,10 @@ function simulate(){
 /* ---------- render ---------- */
 let EX, SIM;
 function recompute(){ EX = exact(); SIM = simulate(); }
+// Today's odds: the same sim with no picks at all. The ▲/▼ markers compare against this,
+// so they always read "change from today", not "change from the last click".
+let TODAY;
+function today(){ const keep = pick; pick = new Array(NG).fill(0); TODAY = simulate(); pick = keep; }
 
 function status(i){
   const e = EX[i];
@@ -323,10 +328,9 @@ function finalRecord(i){
 const odds = (p, can, must) => must ? "100%" : !can ? "0%" : p > 0.995 ? ">99%" : p < 0.005 ? "<1%" : `${Math.round(p * 100)}%`;
 
 function delta(now, was){
-  if (was === undefined || Math.abs(now - was) < 0.005) return "";
   const d = Math.round((now - was) * 100);
   if (!d) return "";
-  return `<span class="delta ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"}${Math.abs(d)}</span>`;
+  return `<span class="delta ${d > 0 ? "up" : "dn"}" title="Today: ${Math.round(was * 100)}%">${d > 0 ? "▲" : "▼"}${Math.abs(d)}</span>`;
 }
 
 function renderStandings(){
@@ -342,8 +346,8 @@ function renderStandings(){
       <td class="tname">${esc(short(t.name))}${status(i)}</td>
       <td class="rec num">${rec(t.w, t.l, t.t)}${fr ? ` <span class="to">→ ${fr}</span>` : ""}</td>
       <td class="r num pfc">${t.pf.toFixed(1)}</td>
-      <td class="pct"><div class="meter"><span class="bar"><i style="width:${inP * 100}%"></i><b style="width:${byeP * 100}%"></b></span><span class="num">${odds(inP, EX[i].canIn, EX[i].mustIn)}${delta(inP, prev ? prev.inP[i] : undefined)}</span></div></td>
-      <td class="r num">${odds(byeP, EX[i].canBye, EX[i].mustBye)}${delta(byeP, prev ? prev.byeP[i] : undefined)}</td>
+      <td class="pct"><div class="meter"><span class="bar"><i style="width:${inP * 100}%"></i><b style="width:${byeP * 100}%"></b></span><span class="num">${odds(inP, EX[i].canIn, EX[i].mustIn)}${delta(inP, TODAY.inP[i])}</span></div></td>
+      <td class="r num">${odds(byeP, EX[i].canBye, EX[i].mustBye)}${delta(byeP, TODAY.byeP[i])}</td>
     </tr>`;
   }).join("");
   document.querySelectorAll("tr.team").forEach(tr => tr.onclick = () => setFocus(Number(tr.dataset.i)));
@@ -433,7 +437,7 @@ function setFocus(i){ focus = i; renderStandings(); renderGames(); renderFocus()
   if (i !== null && window.innerWidth < 860) $("focus").scrollIntoView({ behavior: "smooth", block: "start" }); }
 
 function update(){
-  prev = SIM; recompute();
+  recompute();
   renderStandings(); renderGames(); renderFocus(); writeHash();
   renderNote();
 }
@@ -464,7 +468,7 @@ $("share").onclick = async () => {
 };
 if (!NG) ["sim", "reset"].forEach(id => $(id).hidden = true);
 readHash();
-recompute(); renderStandings(); renderGames(); renderFocus();
+today(); recompute(); renderStandings(); renderGames(); renderFocus();
 renderNote();
 $("foot").innerHTML = `Seeding: wins, then total points for (league settings, no divisions). “Clinched” and “Out” are exact: they hold for every possible result of the unpicked games, even if every points-for tiebreak goes the wrong way. “Tiebreak” means the team ends up tied on record at the playoff line however the unpicked games go, so points for decides it. Percentages come from ${SIMS.toLocaleString()} simulations. Each team's weekly score is drawn from its season average (pulled a little toward the league's ${(T.reduce((a, t) => a + t.mu, 0) / NT).toFixed(0)}) with a ${D.sigma.toFixed(0)}-point weekly spread. Built ${esc(D.built)}. <a href="index.html">Scoreboard</a>`;
 </script>
