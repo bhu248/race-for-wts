@@ -107,6 +107,13 @@
   .side.win .m{ color:var(--good); }
   .side.win.auto{ background:transparent; border-style:dashed; }
   .side.lose{ opacity:0.45; }
+  .results{ display:flex; flex-direction:column; gap:4px; }
+  .res{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:center; font-size:0.82rem; padding:5px 2px; border-top:1px solid var(--border); }
+  .res:first-child{ border-top:0; }
+  .res span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-dim); }
+  .res .w{ color:var(--text); font-weight:600; }
+  .res span:last-child{ text-align:right; }
+  .res .sc{ font-family:"IBM Plex Mono", monospace; font-size:0.74rem; color:var(--text-dim); white-space:nowrap; }
   .live{ grid-column:1 / -1; font-size:0.7rem; color:var(--gold); text-align:center; margin-top:-2px; }
 
   /* focus panel */
@@ -167,6 +174,11 @@
       <h2>Remaining games</h2>
       <p class="sub">Tap a team to pick it. Tap again to clear. Percent is each side's chance to win.</p>
       <div class="weeks" id="weeks"></div>
+      <section id="lastwrap" hidden>
+        <h2 id="lasttitle"></h2>
+        <p class="sub">Final. Already counted in the standings.</p>
+        <div class="card results" id="last"></div>
+      </section>
     </section>
   </div>
 
@@ -444,6 +456,16 @@ function update(){
 
 /* ---------- boot ---------- */
 const weeksLeft = [...new Set(G.map(g => g.week))];
+if (D.lastResults && D.lastResults.length){
+  $("lastwrap").hidden = false;
+  $("lasttitle").textContent = `Week ${D.finalThrough} results`;
+  $("last").innerHTML = D.lastResults.map(r => {
+    const A = T[idx[r.a]], B = T[idx[r.b]], aw = r.pa > r.pb, bw = r.pb > r.pa;
+    return `<div class="res"><span class="${aw ? "w" : ""}">${esc(A.name)}</span>
+      <span class="sc">${r.pa.toFixed(2)} – ${r.pb.toFixed(2)}</span><span class="${bw ? "w" : ""}">${esc(B.name)}</span></div>`;
+  }).join("");
+}
+if (D.finalThrough && G.length) document.title = `Playoff Picture · After Week ${D.finalThrough}`;
 $("eyebrow").textContent = weeksLeft.length
   ? `${D.season} · ${weeksLeft.length > 1 ? `Weeks ${weeksLeft[0]}–${weeksLeft[weeksLeft.length - 1]}` : `Week ${weeksLeft[0]}`} left`
   : `${D.season} · Regular season final`;

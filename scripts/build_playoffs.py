@@ -13,7 +13,11 @@ recomputes, in the browser:
 Run this by hand (not part of the polling workflow), ideally after each week
 goes final so finished games lock in:
 
-    python scripts/build_playoffs.py
+    python scripts/build_playoffs.py                                  # docs/playoffs.html
+    python scripts/build_playoffs.py --out docs/playoffs-week14.html  # a separate page
+
+A week counts as final once ESPN reports all its NFL games final, even before
+Sleeper processes it into its own standings (that can lag a day or two).
 
 Seeding follows the league's Sleeper settings: playoff_teams spots, wins
 first (a tie counts as half a win), then total points for. No divisions.
@@ -22,6 +26,7 @@ Everything is baked into one JSON blob in the HTML (no runtime API calls),
 same as the other extras.
 """
 
+import argparse
 import json
 import os
 import statistics
@@ -56,6 +61,10 @@ def pairs_for(matchups):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=OUT, help="page to write (default: docs/playoffs.html)")
+    args = ap.parse_args()
+
     state = common.get_state()
     season = str(state["season"])
     current = int(state.get("display_week") or state["week"])
@@ -73,17 +82,24 @@ def main():
     current_final = week_is_final(season, current)
     teams = {r["roster_id"]: {"id": r["roster_id"], "name": names[str(r["roster_id"])],
                               "w": 0, "l": 0, "t": 0, "pf": 0.0, "scores": []} for r in rosters}
-    games = []
+    scored = int(s.get("last_scored_leg") or 0)
+    sleeper_scored = {}  # roster -> [w, l, t, pf] through Sleeper's last scored week, for the cross-check
+    games, results = [], {}
     for week in range(int(s.get("start_week") or 1), last_reg + 1):
         final = week < current or (week == current and current_final)
         live = week == current and not current_final
         for a, pa, b, pb in pairs_for(common.get_matchups(LEAGUE_ID, week)):
             if final:
+                results.setdefault(week, []).append({"a": a, "b": b, "pa": pa, "pb": pb})
                 for rid, mine, theirs in ((a, pa, pb), (b, pb, pa)):
                     t = teams[rid]
                     t["pf"] += mine
                     t["scores"].append(mine)
                     t["w" if mine > theirs else "l" if mine < theirs else "t"] += 1
+                    if week <= scored:
+                        c = sleeper_scored.setdefault(rid, [0, 0, 0, 0.0])
+                        c[0 if mine > theirs else 1 if mine < theirs else 2] += 1
+                        c[3] += mine
                 continue
             g = {"week": week, "a": a, "b": b}
             if live and (pa or pb):
@@ -91,14 +107,14 @@ def main():
             games.append(g)
 
     # Cross-check our tally against Sleeper's own standings for the weeks it has scored.
-    scored = int(s.get("last_scored_leg") or 0)
-    if all(len(t["scores"]) == scored for t in teams.values()):
-        for r in rosters:
-            rs, t = r["settings"], teams[r["roster_id"]]
-            sl_pf = rs["fpts"] + rs.get("fpts_decimal", 0) / 100
-            if (rs["wins"], rs["losses"], rs["ties"]) != (t["w"], t["l"], t["t"]) or abs(sl_pf - t["pf"]) > 0.05:
-                sys.exit(f"Standings mismatch for {t['name']}: Sleeper {rs['wins']}-{rs['losses']}-{rs['ties']} "
-                         f"{sl_pf:.2f}, computed {t['w']}-{t['l']}-{t['t']} {t['pf']:.2f}")
+    for r in rosters:
+        rs, name = r["settings"], teams[r["roster_id"]]["name"]
+        w, l, t, pf = sleeper_scored.get(r["roster_id"], [0, 0, 0, 0.0])
+        sl_pf = rs["fpts"] + rs.get("fpts_decimal", 0) / 100
+        if (rs["wins"], rs["losses"], rs["ties"]) != (w, l, t) or abs(sl_pf - pf) > 0.05:
+            sys.exit(f"Standings mismatch for {name} through week {scored}: Sleeper {rs['wins']}-{rs['losses']}-"
+                     f"{rs['ties']} {sl_pf:.2f}, computed {w}-{l}-{t} {pf:.2f}")
+    final_through = max((len(t["scores"]) for t in teams.values()), default=0)
 
     all_scores = [x for t in teams.values() for x in t["scores"]]
     league_mu = statistics.fmean(all_scores) if all_scores else 110.0
@@ -122,6 +138,9 @@ def main():
         "sigma": round(sigma, 2),
         "teams": out_teams,
         "games": games,
+        "finalThrough": final_through,
+        # The most recent final week's games, shown as "Week N results".
+        "lastResults": results.get(final_through, []),
         "built": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
 
@@ -129,9 +148,9 @@ def main():
         html = f.read()
     blob = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace("/*__PO_DATA__*/null", blob)
-    with open(OUT, "w", encoding="utf-8") as f:
+    with open(args.out, "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"Wrote {OUT}: {len(games)} open games, {spots} spots ({byes} byes), "
+    print(f"Wrote {args.out}: final through week {final_through}, {len(games)} open games, {spots} spots ({byes} byes), "
           f"league avg {league_mu:.1f}, weekly sd {sigma:.1f}.")
 
 
