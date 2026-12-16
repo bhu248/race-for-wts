@@ -171,13 +171,16 @@ code is a random 12-character bet code made on the manager's device (shown on
 their slip so they can load it elsewhere). A slip can only be read by its exact
 id, so before lock nobody can look up anyone else's bets. If a team ends up with
 two slips (bets placed from a second device without the code), the newest one
-counts. No market pays a manager for scoring less: team markets only allow
+counts. The odds carry no house edge: each price is the simulation's chance rounded toward the book by under
+$1 per $100, and since every market comes from the same simulated playoffs, that rounding is enough to rule out
+any guaranteed-profit mix of bets (`check_no_arb` refuses to save a book that breaks it). No market pays a manager for scoring less: team markets only allow
 backing your own team, nobody can bet the Under on the playoffs' top score,
 and title contenders can't bet the Under on the title-game total. The Firebase web config in
 `data/sportsbook/firebase.json` is public by design. No secrets.
 
 ```
 python scripts/build_sportsbook.py odds    # once, before lock; refuses to overwrite fixed odds
+python scripts/build_sportsbook.py reprice # re-price the book at fair odds from its stored chances (before lock)
 python scripts/build_sportsbook.py rules   # writes firestore.rules (lock time baked in) for the console
 python scripts/build_sportsbook.py         # settle what's final and rebuild the page
 ```

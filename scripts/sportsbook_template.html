@@ -319,12 +319,12 @@
         <details open><summary>The rules</summary><ul id="rules"></ul></details>
         <details><summary>Reading the odds</summary><ul>
           <li><b>+300</b>: a $100 bet wins $300 profit ($400 back). <b>−125</b>: risk $125 to win $100 profit ($225 back). The slip does the math for you.</li>
-          <li>The book keeps a small house edge (about 5% on two-way bets, 12% on futures), so the odds are a little shorter than the true chances.</li>
+          <li>No house edge: every price is the simulation's own chance of that outcome, rounded toward the book by less than $1 per $100. Because every market is priced from the same simulated playoffs, no combination of bets can lock in a guaranteed profit.</li>
         </ul></details>
         <details><summary>How the lines were set</summary><ul>
           <li id="howSet"></li>
           <li>Each team's weekly score is drawn around its best lineup under Sleeper's projections (league scoring), adjusted by how projections compared to real scores this season and blended with recent form. Players are drawn around their weekly projections, with a small chance an injury ends their season.</li>
-          <li>The odds were fixed when the book opened and never move.</li>
+          <li>The odds are fixed: they won't move before lock, whatever news comes out.</li>
         </ul></details>
       </div>
     </section>
@@ -672,6 +672,7 @@ function renderTotals() {
   let msg = F.msg, err = F.msgErr;
   if (!D.firebase && !msg) msg = "Betting opens soon; your picks are kept on this device until then.";
   else if (!msg && F.loading) msg = "Loading your placed bets…";
+  else if (!msg && F.on && me() && F.savedSig === "stale") { msg = "The odds changed to fair odds (no house edge) after you placed these bets. Place them again to lock in the new odds: until you do, they don't count."; err = true; }
   else if (!msg && F.on && me() && F.savedSig != null && dirty) { msg = "Changes not placed yet."; err = true; }
   else if (!msg && F.on && me() && F.savedSig == null && F.saved[me()]) {
     msg = "You already placed bets on another device. To see them here, tap \"have a bet code?\" and enter the code from that device. Placing bets here instead replaces them."; err = true;
@@ -840,8 +841,12 @@ async function startFirebase() {
     },
     useSlip(snap) {
       const d = snap.data();
-      S.picks = (d.bets || []).filter(b => optOf(b.m, b.o)).map(b => ({m: b.m, o: b.o, stake: b.stake}));
-      F.savedSig = sig(S.picks); F.savedAt = d.at && d.at.toDate ? d.at.toDate() : null;
+      const bets = (d.bets || []).filter(b => optOf(b.m, b.o));
+      S.picks = bets.map(b => ({m: b.m, o: b.o, stake: b.stake}));
+      // A bet placed at odds the book no longer offers would be voided at settlement, so it doesn't count as
+      // placed: show it as a change to place again at today's odds.
+      F.stale = bets.some(b => b.odds !== optOf(b.m, b.o).odds);
+      F.savedSig = F.stale ? "stale" : sig(S.picks); F.savedAt = d.at && d.at.toDate ? d.at.toDate() : null;
       saveLocal();
     },
     async loadSlip(team) {

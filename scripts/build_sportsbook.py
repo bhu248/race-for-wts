@@ -72,22 +72,25 @@ PLAYER_CV = {"QB": 0.45, "RB": 0.6, "WR": 0.65, "TE": 0.7, "K": 0.5}
 LOST_PER_WEEK = 0.03      # chance a player is lost for the rest of the season, each week
 PLAYER_POS = ("QB", "RB", "WR", "TE", "K")
 
-MARGIN_FUTURES = 0.12     # house edge baked into multi-way markets
-MARGIN_TWO_WAY = 0.05     # ...and into head-to-head / yes-no lines (about -110 for a coin flip)
-MAX_ODDS = 10000
-MIN_ODDS = -2000
+# No house edge: every price is the simulation's own chance, rounded toward the book by less than a dollar
+# per $100. That rounding (plus FAIR_PAD, which covers `fair` being stored to 4 decimals) is what makes free
+# profit impossible: every market is priced from the SAME simulated playoffs, so if each price is at least as
+# short as its simulated chance, any mix of bets has an expected value of at most zero across those
+# simulations, and a mix that profits in every possible outcome would need a positive one. See `check_no_arb`.
+MARGIN_FUTURES = 0.0
+MARGIN_TWO_WAY = 0.0
+FAIR_PAD = 0.00005
+MAX_ODDS = 10000          # longer chances are priced at +10000 (shorter than fair: still safe)
 
 
 # ---------------------------------------------------------------- odds math
 
 def to_american(p):
-    p = min(max(p, 100 / (100 + MAX_ODDS)), -MIN_ODDS / (100 - MIN_ODDS))
+    """Chance -> American odds, always rounded toward the book (the price is never longer than the chance)."""
+    p = min(max(p, 100 / (100 + MAX_ODDS)), 0.999)
     if p >= 0.5:
-        v = -100 * p / (1 - p)
-        return int(-max(5 * round(-v / 5), 100))
-    v = 100 * (1 - p) / p
-    step = 5 if v < 200 else 10 if v < 500 else 25 if v < 1000 else 50 if v < 2000 else 100
-    return int(min(max(step * round(v / step), 100), MAX_ODDS))
+        return -max(math.ceil(100 * p / (1 - p) - 1e-9), 100)
+    return int(min(max(math.floor(100 * (1 - p) / p + 1e-9), 100), MAX_ODDS))
 
 
 def decimal(american):
@@ -96,7 +99,37 @@ def decimal(american):
 
 def price(probs, margin):
     """Fair probabilities -> American odds with a house margin spread proportionally."""
-    return [to_american(p * (1 + margin)) for p in probs]
+    return [to_american(p * (1 + margin) + FAIR_PAD) for p in probs]
+
+
+def check_no_arb(book):
+    """Every price must be at least as short as its simulated chance (with FAIR_PAD for the 4-decimal rounding).
+    Returns a list of problems; empty means no mix of bets can lock in a profit."""
+    bad = []
+    for m in book["markets"]:
+        for o in m["options"]:
+            if 1 / decimal(o["odds"]) < o["fair"] + FAIR_PAD - 1e-12:
+                bad.append(f"{m['id']}/{o['id']}: {o['odds']:+d} is longer than its {o['fair']:.4f} chance")
+    return bad
+
+
+def cmd_reprice(args):
+    """Re-price the existing book from its stored fair chances (no new simulation). Before lock only."""
+    book, _ = load_book()
+    if datetime.now(timezone.utc) >= datetime.strptime(book["lock"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc):
+        sys.exit("Past lock: odds can't change now.")
+    for m in book["markets"]:
+        for o in m["options"]:
+            o["odds"] = to_american(o["fair"] + FAIR_PAD)
+        edge = sum(1 / decimal(o["odds"]) for o in m["options"]) - 1
+        print(f"  {m['id']:8s} book edge {edge * 100:5.2f}%   " + "  ".join(f"{o['odds']:+d}" for o in m["options"][:6]))
+    problems = check_no_arb(book)
+    if problems:
+        sys.exit("Refusing to save, free profit possible:\n  " + "\n  ".join(problems))
+    book["edge"] = "none: fair odds rounded toward the book"
+    with open(MARKETS, "w", encoding="utf-8") as f:
+        json.dump(book, f, indent=1)
+    print(f"Wrote {MARKETS}. Run `python scripts/build_sportsbook.py` to rebuild the page.")
 
 
 # ---------------------------------------------------------------- league data
@@ -708,9 +741,10 @@ def main():
     o = sub.add_parser("odds", help="set the fixed odds (once, before lock)")
     o.add_argument("--force", action="store_true")
     sub.add_parser("rules", help="write firestore.rules for the Firebase console")
+    sub.add_parser("reprice", help="re-price the book at fair odds from its stored chances (before lock)")
     sub.add_parser("build", help="settle and rebuild the page (the default)")
     args = ap.parse_args()
-    {"odds": cmd_odds, "rules": cmd_rules}.get(args.cmd, cmd_build)(args)
+    {"odds": cmd_odds, "rules": cmd_rules, "reprice": cmd_reprice}.get(args.cmd, cmd_build)(args)
 
 
 if __name__ == "__main__":
