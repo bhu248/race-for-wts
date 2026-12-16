@@ -70,6 +70,19 @@ RECENT_WEEKS = 6
 SHRINK_WEEKS = 4
 PLAYER_CV = {"QB": 0.45, "RB": 0.6, "WR": 0.65, "TE": 0.7, "K": 0.5}
 LOST_PER_WEEK = 0.03      # chance a player is lost for the rest of the season, each week
+
+# Known injuries Sleeper's projections don't fully price in. For each player: the chance he misses each
+# playoff round, as a chain: (P(out round 1), P(out round 2 | out round 1), ...). If he plays round 1, he's
+# projected as healthy (the average of his round 2-3 projections, since a questionable player's own round 1
+# number is already cut for the injury, and the out-chance here replaces that cut).
+# One draw per simulated playoff is shared by his own stats AND his fantasy team's score, so the MVP
+# market and the bracket markets agree on whether he played.
+#   Trevor Lawrence (7523): concussion protocol, Questionable as of Dec 15. Roughly half of players in
+#   protocol miss the next game; a small chance it lingers a second week.
+OUT_RISK = {"7523": (0.50, 0.20)}
+
+# Players always listed in a player market, even if the simulation ranks them just outside the top N.
+ALWAYS_LIST = {"mvp": ["7564"]}   # Ja'Marr Chase
 PLAYER_POS = ("QB", "RB", "WR", "TE", "K")
 
 # No house edge: every price is the simulation's own chance, rounded toward the book by less than a dollar
@@ -241,16 +254,26 @@ def cmd_odds(args):
         for m in common.get_matchups(LEAGUE_ID, w):
             history.setdefault(m["roster_id"], []).append(m.get("points") or 0.0)
     league_mu = statistics.fmean(x for v in history.values() for x in v)
-    teams, mu = [], {}
+    # Injured players: plays-as-healthy projection, and which fantasy roster carries him.
+    for pid in OUT_RISK:
+        later = [proj[weeks[k]].get(pid, 0.0) for k in (2, 3)]
+        proj[weeks[1]][pid] = max(proj[weeks[1]].get(pid, 0.0), sum(later) / len(later))
+    risky_owner = {pid: r["roster_id"] for r in rosters for pid in (r.get("players") or []) if pid in OUT_RISK}
+    teams, mu, mu_out = [], {}, {}
     for r in rosters:
         rid = r["roster_id"]
         recent = history.get(rid, [])[-RECENT_WEEKS:]
         form = (sum(recent) + SHRINK_WEEKS * league_mu) / (len(recent) + SHRINK_WEEKS)
+        mine = [pid for pid, o in risky_owner.items() if o == rid]
+        assert len(mine) <= 1, f"roster {rid}: more than one OUT_RISK player isn't modeled"
         mu[rid] = {}
         for rnd, w in weeks.items():
-            started = best_lineup(r.get("players") or [], proj[w], slots, positions) - OPT_BIAS
-            p = CALIB[0] * started + CALIB[1]
-            mu[rid][rnd] = PROJ_WEIGHT * p + (1 - PROJ_WEIGHT) * form
+            def team_mu(pw_proj):
+                started = best_lineup(r.get("players") or [], pw_proj, slots, positions) - OPT_BIAS
+                return PROJ_WEIGHT * (CALIB[0] * started + CALIB[1]) + (1 - PROJ_WEIGHT) * form
+            mu[rid][rnd] = team_mu(proj[w])
+            if mine:  # same roster with the injured player out that week
+                mu_out[(rid, rnd)] = team_mu({**proj[w], mine[0]: 0.0})
         u = users.get(r.get("owner_id"), {})
         rs = r["settings"]
         teams.append({"id": rid, "name": names[str(rid)], "manager": u.get("display_name") or "",
@@ -280,8 +303,22 @@ def cmd_odds(args):
     r1_games = [("W", g) for g in wb if g["r"] == 1] + [("L", g) for g in lb if g["r"] == 1]
     w_final = next(g["m"] for g in wb if g.get("p") == 1)
     l_final = next(g["m"] for g in lb if g.get("p") == 1)
+    def draw_outs():
+        """pid -> set of rounds (1-3) he sits out, this simulated playoff."""
+        outs = {}
+        for pid, chain in OUT_RISK.items():
+            outs[pid] = set()
+            for rnd, p in enumerate(chain, start=1):
+                if rng.random() >= p:
+                    break
+                outs[pid].add(rnd)
+        return outs
+
     for _ in range(SIMS):
-        draws = {rnd: {rid: rng.gauss(mu[rid][rnd], WEEKLY_SD) for rid in mu} for rnd in (1, 2, 3)}
+        outs = draw_outs()
+        out_rosters = {(risky_owner[pid], rnd) for pid, rs in outs.items() if pid in risky_owner for rnd in rs}
+        draws = {rnd: {rid: rng.gauss(mu_out[(rid, rnd)] if (rid, rnd) in out_rosters else mu[rid][rnd], WEEKLY_SD)
+                       for rid in mu} for rnd in (1, 2, 3)}
         rw = sim_bracket(wb, lambda r: draws[r], rng)
         rl = sim_bracket(lb, lambda r: draws[r], rng)
         champ[rw[w_final][0]] = champ.get(rw[w_final][0], 0) + 1
@@ -305,11 +342,11 @@ def cmd_odds(args):
         tot_po, tot_season = {}, {}
         for pid in sim_players:
             cv = PLAYER_CV[pos_of(pid, positions)]
-            s, alive = 0.0, True
-            for w in pw:
+            s, alive, sits = 0.0, True, outs.get(pid, ())
+            for rnd, w in enumerate(pw, start=1):
                 if alive and rng.random() < LOST_PER_WEEK:
                     alive = False
-                if alive:
+                if alive and rnd not in sits:
                     s += gamma_draw(rng, proj[w].get(pid, 0.0), cv)
             tot_po[pid] = s
             tot_season[pid] = season_pts.get(pid, 0.0) + s
@@ -333,7 +370,9 @@ def cmd_odds(args):
 
     def player_market(mid, title, desc, counts, listed_n, extra_note):
         ranked = sorted(counts, key=lambda p: -counts[p])[:listed_n]
-        probs = [counts[p] / SIMS for p in ranked]
+        ranked += [p for p in ALWAYS_LIST.get(mid, []) if p not in ranked]
+        ranked.sort(key=lambda p: -counts.get(p, 0))
+        probs = [counts.get(p, 0) / SIMS for p in ranked]
         field = 1 - sum(probs)
         odds = price(probs + [field], MARGIN_FUTURES)
         opts = []
@@ -386,7 +425,7 @@ def cmd_odds(args):
         "mvp", f"Playoff MVP: top scoring player, weeks {weeks[1]}-{weeks[3]}",
         "Most fantasy points (this league's scoring) across all three playoff weeks, any QB/RB/WR/TE/K, rostered "
         "or not. Ties split the payout.", mvp, 14,
-        lambda pid: f"proj {proj_total(pid, pw):.0f} pts"))
+        lambda pid: f"proj {proj_total(pid, pw):.0f} pts" + (" if healthy · concussion" if pid in OUT_RISK else "")))
     markets[-1]["settle"] = {"type": "players", "weeks": [weeks[1], weeks[3]]}
     markets.append(player_market(
         "crown", f"Season scoring crown, weeks 1-{weeks[3]}",

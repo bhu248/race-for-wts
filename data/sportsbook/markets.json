@@ -12,7 +12,7 @@
  },
  "sims": 200000,
  "seed": 20261215,
- "set": "2026-12-16T01:55:28Z",
+ "set": "2026-12-16T02:04:30Z",
  "teams": [
   {
    "id": 1,
@@ -119,7 +119,7 @@
    "manager": "lynnbear",
    "rec": "7-7",
    "mu": [
-    101.6,
+    104.9,
     109.2,
     106.8
    ]
@@ -181,42 +181,42 @@
      "label": "Anon Akron Billionaire",
      "team": 14,
      "odds": 101,
-     "fair": 0.4959
+     "fair": 0.4972
     },
     {
      "id": "2",
      "label": "vnkn",
      "team": 2,
-     "odds": 354,
-     "fair": 0.2202
+     "odds": 361,
+     "fair": 0.2166
     },
     {
      "id": "9",
      "label": "BigWangs",
      "team": 9,
-     "odds": 551,
-     "fair": 0.1534
+     "odds": 543,
+     "fair": 0.1553
     },
     {
      "id": "11",
      "label": "SgtGigglesIV",
      "team": 11,
-     "odds": 1616,
-     "fair": 0.0582
+     "odds": 1628,
+     "fair": 0.0578
     },
     {
      "id": "1",
      "label": "Pharaoh Joe",
      "team": 1,
-     "odds": 2100,
-     "fair": 0.0454
+     "odds": 2170,
+     "fair": 0.044
     },
     {
      "id": "10",
      "label": "lynnbear",
      "team": 10,
-     "odds": 3596,
-     "fair": 0.027
+     "odds": 3330,
+     "fair": 0.0291
     }
    ],
    "settle": {
@@ -236,56 +236,56 @@
      "label": "Volkswagen Jettas",
      "team": 8,
      "odds": 250,
-     "fair": 0.2851
+     "fair": 0.2854
     },
     {
      "id": "13",
      "label": "williamaz",
      "team": 13,
-     "odds": 459,
-     "fair": 0.1786
+     "odds": 455,
+     "fair": 0.1799
     },
     {
      "id": "6",
      "label": "Hakuna Matata",
      "team": 6,
-     "odds": 567,
-     "fair": 0.1498
+     "odds": 569,
+     "fair": 0.1493
     },
     {
      "id": "3",
      "label": "bigBurger221",
      "team": 3,
-     "odds": 589,
-     "fair": 0.145
+     "odds": 599,
+     "fair": 0.143
     },
     {
      "id": "4",
      "label": "Claude Antonelli",
      "team": 4,
-     "odds": 1044,
-     "fair": 0.0873
+     "odds": 1046,
+     "fair": 0.0872
     },
     {
      "id": "7",
      "label": "Chaffers Eats Ass",
      "team": 7,
-     "odds": 1402,
-     "fair": 0.0665
+     "odds": 1391,
+     "fair": 0.067
     },
     {
      "id": "5",
      "label": "Moik",
      "team": 5,
-     "odds": 1573,
-     "fair": 0.0597
+     "odds": 1548,
+     "fair": 0.0606
     },
     {
      "id": "12",
      "label": "Team Mehta",
      "team": 12,
-     "odds": 3477,
-     "fair": 0.0279
+     "odds": 3516,
+     "fair": 0.0276
     }
    ],
    "settle": {
@@ -305,14 +305,14 @@
      "label": "Pharaoh Joe",
      "team": 1,
      "odds": 123,
-     "fair": 0.4483
+     "fair": 0.4476
     },
     {
      "id": "11",
      "label": "SgtGigglesIV",
      "team": 11,
      "odds": -124,
-     "fair": 0.5517
+     "fair": 0.5524
     }
    ],
    "settle": {
@@ -331,15 +331,15 @@
      "id": "10",
      "label": "lynnbear",
      "team": 10,
-     "odds": 398,
-     "fair": 0.2007
+     "odds": 365,
+     "fair": 0.2149
     },
     {
      "id": "2",
      "label": "vnkn",
      "team": 2,
-     "odds": -399,
-     "fair": 0.7993
+     "odds": -366,
+     "fair": 0.7851
     }
    ],
    "settle": {
@@ -358,15 +358,15 @@
      "id": "12",
      "label": "Team Mehta",
      "team": 12,
-     "odds": 396,
-     "fair": 0.2012
+     "odds": 395,
+     "fair": 0.2019
     },
     {
      "id": "8",
      "label": "Volkswagen Jettas",
      "team": 8,
-     "odds": -398,
-     "fair": 0.7988
+     "odds": -396,
+     "fair": 0.7981
     }
    ],
    "settle": {
@@ -385,15 +385,15 @@
      "id": "7",
      "label": "Chaffers Eats Ass",
      "team": 7,
-     "odds": 158,
-     "fair": 0.3867
+     "odds": 159,
+     "fair": 0.3854
     },
     {
      "id": "13",
      "label": "williamaz",
      "team": 13,
-     "odds": -159,
-     "fair": 0.6133
+     "odds": -160,
+     "fair": 0.6147
     }
    ],
    "settle": {
@@ -412,15 +412,15 @@
      "id": "5",
      "label": "Moik",
      "team": 5,
-     "odds": 165,
-     "fair": 0.377
+     "odds": 163,
+     "fair": 0.3798
     },
     {
      "id": "3",
      "label": "bigBurger221",
      "team": 3,
-     "odds": -166,
-     "fair": 0.623
+     "odds": -164,
+     "fair": 0.6202
     }
    ],
    "settle": {
@@ -440,14 +440,14 @@
      "label": "Claude Antonelli",
      "team": 4,
      "odds": 101,
-     "fair": 0.495
+     "fair": 0.4967
     },
     {
      "id": "6",
      "label": "Hakuna Matata",
      "team": 6,
-     "odds": -103,
-     "fair": 0.505
+     "odds": -102,
+     "fair": 0.5033
     }
    ],
    "settle": {
@@ -466,43 +466,43 @@
      "id": "14",
      "label": "Anon Akron Billionaire",
      "team": 14,
-     "odds": 251,
-     "fair": 0.2844
+     "odds": 252,
+     "fair": 0.2834
     },
     {
      "id": "2",
      "label": "vnkn",
      "team": 2,
-     "odds": 367,
-     "fair": 0.2138
+     "odds": 366,
+     "fair": 0.2145
     },
     {
      "id": "8",
      "label": "Volkswagen Jettas",
      "team": 8,
-     "odds": 992,
-     "fair": 0.0915
+     "odds": 985,
+     "fair": 0.0921
     },
     {
      "id": "11",
      "label": "SgtGigglesIV",
      "team": 11,
-     "odds": 1327,
-     "fair": 0.07
+     "odds": 1337,
+     "fair": 0.0695
     },
     {
      "id": "9",
      "label": "BigWangs",
      "team": 9,
-     "odds": 1463,
-     "fair": 0.0639
+     "odds": 1483,
+     "fair": 0.0631
     },
     {
      "id": "1",
      "label": "Pharaoh Joe",
      "team": 1,
-     "odds": 1777,
-     "fair": 0.0532
+     "odds": 1821,
+     "fair": 0.052
     },
     {
      "id": "13",
@@ -515,22 +515,22 @@
      "id": "6",
      "label": "Hakuna Matata",
      "team": 6,
-     "odds": 2085,
-     "fair": 0.0457
+     "odds": 2062,
+     "fair": 0.0462
     },
     {
      "id": "3",
      "label": "bigBurger221",
      "team": 3,
-     "odds": 2689,
-     "fair": 0.0358
+     "odds": 2712,
+     "fair": 0.0355
     },
     {
      "id": "10",
      "label": "lynnbear",
      "team": 10,
-     "odds": 2953,
-     "fair": 0.0327
+     "odds": 2786,
+     "fair": 0.0346
     },
     {
      "id": "4",
@@ -550,15 +550,15 @@
      "id": "5",
      "label": "Moik",
      "team": 5,
-     "odds": 6634,
-     "fair": 0.0148
+     "odds": 6679,
+     "fair": 0.0147
     },
     {
      "id": "12",
      "label": "Team Mehta",
      "team": 12,
-     "odds": 10000,
-     "fair": 0.0097
+     "odds": 9950,
+     "fair": 0.0099
     }
    ],
    "settle": {
@@ -576,8 +576,8 @@
      "label": "Jahmyr Gibbs",
      "pos": "RB",
      "nfl": "DET",
-     "odds": 524,
-     "fair": 0.1602,
+     "odds": 525,
+     "fair": 0.1599,
      "note": "proj 71 pts"
     },
     {
@@ -585,8 +585,8 @@
      "label": "Jaxon Smith-Njigba",
      "pos": "WR",
      "nfl": "SEA",
-     "odds": 988,
-     "fair": 0.0918,
+     "odds": 1010,
+     "fair": 0.09,
      "note": "proj 62 pts"
     },
     {
@@ -594,8 +594,8 @@
      "label": "Josh Allen",
      "pos": "QB",
      "nfl": "BUF",
-     "odds": 1317,
-     "fair": 0.0705,
+     "odds": 1307,
+     "fair": 0.071,
      "note": "proj 66 pts"
     },
     {
@@ -603,8 +603,8 @@
      "label": "Joe Burrow",
      "pos": "QB",
      "nfl": "CIN",
-     "odds": 1335,
-     "fair": 0.0696,
+     "odds": 1339,
+     "fair": 0.0694,
      "note": "proj 66 pts"
     },
     {
@@ -612,8 +612,8 @@
      "label": "Kenneth Walker III",
      "pos": "RB",
      "nfl": "KC",
-     "odds": 1481,
-     "fair": 0.0632,
+     "odds": 1486,
+     "fair": 0.063,
      "note": "proj 60 pts"
     },
     {
@@ -621,26 +621,26 @@
      "label": "Brock Purdy",
      "pos": "QB",
      "nfl": "SF",
-     "odds": 2467,
-     "fair": 0.0389,
+     "odds": 2366,
+     "fair": 0.0405,
      "note": "proj 62 pts"
-    },
-    {
-     "id": "11584",
-     "label": "Bucky Irving",
-     "pos": "RB",
-     "nfl": "TB",
-     "odds": 2500,
-     "fair": 0.0384,
-     "note": "proj 55 pts"
     },
     {
      "id": "4034",
      "label": "Christian McCaffrey",
      "pos": "RB",
      "nfl": "SF",
-     "odds": 2507,
-     "fair": 0.0383,
+     "odds": 2487,
+     "fair": 0.0386,
+     "note": "proj 55 pts"
+    },
+    {
+     "id": "11584",
+     "label": "Bucky Irving",
+     "pos": "RB",
+     "nfl": "TB",
+     "odds": 2521,
+     "fair": 0.0381,
      "note": "proj 55 pts"
     },
     {
@@ -648,8 +648,8 @@
      "label": "Bijan Robinson",
      "pos": "RB",
      "nfl": "ATL",
-     "odds": 3250,
-     "fair": 0.0298,
+     "odds": 3216,
+     "fair": 0.0301,
      "note": "proj 53 pts"
     },
     {
@@ -657,8 +657,8 @@
      "label": "Brock Bowers",
      "pos": "TE",
      "nfl": "LV",
-     "odds": 3427,
-     "fair": 0.0283,
+     "odds": 3330,
+     "fair": 0.0291,
      "note": "proj 49 pts"
     },
     {
@@ -666,17 +666,26 @@
      "label": "Trevor Lawrence",
      "pos": "QB",
      "nfl": "JAX",
-     "odds": 4276,
-     "fair": 0.0228,
-     "note": "proj 58 pts"
+     "odds": 4058,
+     "fair": 0.024,
+     "note": "proj 63 pts if healthy \u00b7 concussion"
+    },
+    {
+     "id": "6804",
+     "label": "Jordan Love",
+     "pos": "QB",
+     "nfl": "GB",
+     "odds": 5015,
+     "fair": 0.0195,
+     "note": "proj 57 pts"
     },
     {
      "id": "8138",
      "label": "James Cook III",
      "pos": "RB",
      "nfl": "BUF",
-     "odds": 4963,
-     "fair": 0.0197,
+     "odds": 5041,
+     "fair": 0.0194,
      "note": "proj 50 pts"
     },
     {
@@ -684,26 +693,26 @@
      "label": "CeeDee Lamb",
      "pos": "WR",
      "nfl": "DAL",
-     "odds": 5015,
-     "fair": 0.0195,
+     "odds": 5041,
+     "fair": 0.0194,
      "note": "proj 49 pts"
     },
     {
-     "id": "6804",
-     "label": "Jordan Love",
-     "pos": "QB",
-     "nfl": "GB",
-     "odds": 5067,
-     "fair": 0.0193,
-     "note": "proj 57 pts"
+     "id": "7564",
+     "label": "Ja'Marr Chase",
+     "pos": "WR",
+     "nfl": "CIN",
+     "odds": 5094,
+     "fair": 0.0192,
+     "note": "proj 48 pts"
     },
     {
      "id": "FIELD",
      "label": "Anyone else",
      "pos": "",
      "nfl": "",
-     "odds": 245,
-     "fair": 0.2895,
+     "odds": 271,
+     "fair": 0.2688,
      "note": "every player not listed"
     }
    ],
@@ -726,8 +735,8 @@
      "label": "Jahmyr Gibbs",
      "pos": "RB",
      "nfl": "DET",
-     "odds": -297,
-     "fair": 0.7477,
+     "odds": -299,
+     "fair": 0.749,
      "note": "327.4 so far"
     },
     {
@@ -735,8 +744,8 @@
      "label": "Josh Allen",
      "pos": "QB",
      "nfl": "BUF",
-     "odds": 934,
-     "fair": 0.0966,
+     "odds": 924,
+     "fair": 0.0976,
      "note": "295.5 so far"
     },
     {
@@ -744,8 +753,8 @@
      "label": "Jaxon Smith-Njigba",
      "pos": "WR",
      "nfl": "SEA",
-     "odds": 1248,
-     "fair": 0.0741,
+     "odds": 1265,
+     "fair": 0.0732,
      "note": "289.8 so far"
     },
     {
@@ -753,8 +762,8 @@
      "label": "Joe Burrow",
      "pos": "QB",
      "nfl": "CIN",
-     "odds": 1389,
-     "fair": 0.0671,
+     "odds": 1416,
+     "fair": 0.0659,
      "note": "290.8 so far"
     },
     {
@@ -762,8 +771,8 @@
      "label": "Anyone else",
      "pos": "",
      "nfl": "",
-     "odds": 6772,
-     "fair": 0.0145,
+     "odds": 6917,
+     "fair": 0.0142,
      "note": "every player not listed"
     }
    ],
@@ -784,14 +793,14 @@
     {
      "id": "Y",
      "label": "Over 158.5",
-     "odds": -106,
-     "fair": 0.5125
+     "odds": -105,
+     "fair": 0.5105
     },
     {
      "id": "N",
      "label": "Under 158.5",
-     "odds": 105,
-     "fair": 0.4875
+     "odds": 104,
+     "fair": 0.4895
     }
    ],
    "settle": {
@@ -809,13 +818,13 @@
      "id": "Y",
      "label": "Over 242.5",
      "odds": -102,
-     "fair": 0.5036
+     "fair": 0.504
     },
     {
      "id": "N",
      "label": "Under 242.5",
      "odds": 101,
-     "fair": 0.4964
+     "fair": 0.496
     }
    ],
    "settle": {
@@ -832,14 +841,14 @@
     {
      "id": "Y",
      "label": "Yes",
-     "odds": 226,
-     "fair": 0.3065
+     "odds": 222,
+     "fair": 0.3102
     },
     {
      "id": "N",
      "label": "No",
-     "odds": -227,
-     "fair": 0.6935
+     "odds": -223,
+     "fair": 0.6898
     }
    ],
    "settle": {

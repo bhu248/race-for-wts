@@ -69,6 +69,7 @@
   @media (max-width:960px){ .page{ grid-template-columns:1fr; } }
   .hero{ position:relative; overflow:hidden; border-radius:14px; padding:22px 22px 20px; border:1px solid #1d3a2c;
          background:radial-gradient(120% 140% at 100% 0%, rgba(31,214,122,0.28), transparent 55%), radial-gradient(90% 120% at 0% 100%, rgba(246,196,69,0.16), transparent 60%), linear-gradient(135deg, #0f1f18, #101722); }
+  .hero .prize{ display:inline-block; margin-left:6px; font-size:0.62rem; font-weight:800; letter-spacing:0.14em; color:#2a1d00; background:var(--gold); padding:3px 8px; border-radius:4px; box-shadow:0 0 14px rgba(246,196,69,0.35); }
   .hero .pill{ display:inline-block; font-size:0.62rem; font-weight:800; letter-spacing:0.14em; color:var(--green-ink); background:var(--green); padding:3px 8px; border-radius:4px; }
   .hero h1{ font-family:"Barlow Condensed"; font-weight:800; font-size:clamp(1.9rem, 5vw, 2.7rem); line-height:0.98; margin:10px 0 6px; text-transform:uppercase; }
   .hero h1 em{ font-style:normal; color:var(--gold); }
@@ -300,7 +301,7 @@
 <main class="page">
   <div>
     <div class="hero">
-      <span class="pill" id="heroPill">PLAYOFF SPECIAL</span>
+      <span class="pill" id="heroPill">PLAYOFF SPECIAL</span><span class="prize" id="heroPrize"></span>
       <h1 id="heroH"></h1>
       <p id="lede"></p>
       <div class="clock" id="clock"></div>
@@ -759,6 +760,7 @@ function renderBoard() {
 function renderHeader() {
   $("heroH").innerHTML = locked() ? `The book is <em>closed</em>.<br>Sweat it out.` : `<em>${money(B.bankroll)}</em> on the house.<br>Turn it into ${esc(B.prize)} cash.`;
   $("heroPill").textContent = locked() ? "BETS LOCKED" : "PLAYOFF SPECIAL";
+  $("heroPrize").textContent = `🏆 ${B.prize} GRAND PRIZE`;
   $("lede").innerHTML = locked()
     ? `Every slip is locked in. Results settle as the playoffs play out; most Bryan Bucks after week ${W3} takes the ${esc(B.prize)}.`
     : `Every manager, eliminated or not, gets ${money(B.bankroll)} Bryan Bucks to bet on the playoffs at fixed odds. Bets lock at week ${W1} kickoff, ${esc(lockStr)}.`;
@@ -767,7 +769,7 @@ function renderHeader() {
     "Straight bets only, no parlays. A winner pays your wager times the odds; a loser loses its wager.",
     `Change and re-place your bets as often as you like until ${esc(lockStr)}. Then the server stops taking changes from anyone, Bryan included. Honor system: only bet as yourself.`,
     "No bet can pay you for scoring less. If your team is in a team market (title, consolation, a matchup), you can only back your own team there. Nobody can bet the Under on the playoffs' top score, since every team's score counts toward it, and teams still alive for the title can't bet the Under on the title-game total. The highest-score market is open to everyone: back any team.",
-    "Set a real lineup every week: every starting slot filled, and no starter who was already ruled out (Out, IR, or on a bye) before his game kicked off. Breaking this voids all your bets.",
+    "Play to win your real games. Every lineup decision should be a good-faith attempt to score as many points as you can, never shaped by your bets. At a minimum, fill every starting slot and don't start anyone already ruled out (Out, IR, or on a bye). Bryan, as commissioner, has final say on any dispute, including whether a lineup was set in good faith, and can void the bets of anyone who wasn't playing it straight.",
     "Your bets are saved under a private bet code (shown on your slip after you place them), so other players can't look them up before lock. Use the code to see or change your bets on another device. If you place bets from a second device without it, the newest bets you placed are the ones that count.",
     "Ties split the payout (dead heat). Results come from Sleeper; stat corrections after a market settles don't change it.",
     `Most Bryan Bucks after week ${W3} wins ${esc(B.prize)}. A tie splits it.`,
