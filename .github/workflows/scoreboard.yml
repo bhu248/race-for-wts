@@ -65,6 +65,7 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Poll live scores, or seed dummy data for a test run
+        id: poll
         run: |
           if [ "${{ github.event.inputs.seed_dummy }}" = "true" ]; then
             python scripts/seed_dummy_data.py
@@ -72,18 +73,28 @@ jobs:
           else
             python scripts/poll.py
             python scripts/render.py
-            # Bryan Bucks Sportsbook: settle finished markets and archive the locked slips.
-            # Never lets a sportsbook problem block the scoreboard commit.
-            if [ -f data/sportsbook/markets.json ]; then
-              python scripts/build_sportsbook.py || echo "Sportsbook build failed; scoreboard unaffected."
-            fi
           fi
 
+      # Bryan Bucks Sportsbook: settle finished markets and archive the locked slips. Its own step, so it
+      # still runs when polling fails (e.g. after the fantasy season, when the league has no matchups) and
+      # a sportsbook problem never blocks the scoreboard commit.
+      - name: Settle the sportsbook
+        id: sportsbook
+        if: ${{ always() && github.event.inputs.seed_dummy != 'true' && hashFiles('data/sportsbook/markets.json') != '' }}
+        continue-on-error: true
+        run: python scripts/build_sportsbook.py
+
       - name: Commit and push if anything changed
+        if: ${{ always() }}
         run: |
           git config user.name "race-for-wts-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/ docs/
+          if [ "${{ steps.poll.outcome }}" = "success" ]; then
+            git add data/ docs/
+          else
+            # Polling failed: commit only the sportsbook, never a half-written scoreboard.
+            git add data/sportsbook/ docs/sportsbook.html
+          fi
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0

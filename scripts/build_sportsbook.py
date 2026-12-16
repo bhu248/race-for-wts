@@ -53,6 +53,7 @@ MARKETS = os.path.join(BOOK_DIR, "markets.json")
 BETS = os.path.join(BOOK_DIR, "bets.json")          # archive of every slip, written after lock
 FIREBASE = os.path.join(BOOK_DIR, "firebase.json")  # public web config of the Firebase project
 RULES_OUT = os.path.join(ROOT, "firestore.rules")
+RESULTS = os.path.join(BOOK_DIR, "results.json")    # every market's result, frozen the first time it settles
 TEMPLATE = os.path.join(ROOT, "scripts", "sportsbook_template.html")
 OUT = os.path.join(ROOT, "docs", "sportsbook.html")
 
@@ -242,8 +243,12 @@ def cmd_odds(args):
 
     events = sorted(common.get_scoreboard(season, weeks[1]).get("events", []), key=lambda e: e["date"])
     lock = datetime.strptime(events[0]["date"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
-    if datetime.now(timezone.utc) >= lock and not args.force:
-        sys.exit("Past lock: odds can't be set now.")
+    # No override, --force included: new prices after lock would void every bet already placed.
+    if os.path.exists(MARKETS):
+        with open(MARKETS, encoding="utf-8") as f:
+            lock = min(lock, datetime.strptime(json.load(f)["lock"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc))
+    if datetime.now(timezone.utc) >= lock:
+        sys.exit("Past lock: odds can't be set or changed now, even with --force.")
 
     proj = {w: {pid: common.score_stats(s, scoring) for pid, s in common.get_projections(season, w).items()}
             for w in weeks.values()}
@@ -739,13 +744,37 @@ def team_avatars():
         return {}
 
 
+def freeze_results(results, path=None):
+    """Keep each market's result exactly as it was the first time it settled.
+
+    The rules say stat corrections after a market settles don't change it, and the build keeps running
+    every game window long after the playoffs, so a settled result is saved to results.json and never
+    recalculated. To re-settle a market on purpose (say Sleeper had bad data), delete its entry from that
+    file and rebuild.
+    """
+    path = path or RESULTS
+    frozen = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            frozen = json.load(f)
+    out = dict(results)
+    for mid, r in frozen.items():
+        if mid in out and r.get("status") == "settled":
+            out[mid] = r
+    settled = {mid: r for mid, r in out.items() if r.get("status") == "settled"}
+    if settled != frozen:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(settled, f, indent=1, sort_keys=True)
+    return out
+
+
 def cmd_build(args):
     book, archived = load_book()
     cfg = load_firebase()
     now = datetime.now(timezone.utc)
     lock = datetime.strptime(book["lock"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     locked = now >= lock
-    results = settle(book) if locked else {}
+    results = freeze_results(settle(book)) if locked else {}
 
     # After lock, keep a copy of every slip in the repo, so the record survives even without Firebase.
     slips = archived

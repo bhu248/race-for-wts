@@ -185,8 +185,14 @@ python scripts/build_sportsbook.py rules   # writes firestore.rules (lock time b
 python scripts/build_sportsbook.py         # settle what's final and rebuild the page
 ```
 
-The scoreboard workflow also runs the last command on every poll, so results
-settle during game windows on their own. After lock the build also copies
+The scoreboard workflow also runs the last command on every poll (in its own
+step, so it still runs if polling fails), so results settle during game windows
+on their own. Each market's result is frozen in `data/sportsbook/results.json`
+the first time it settles, so later stat corrections can't change it; to
+re-settle one on purpose, delete its entry and rebuild. Sleeper usually records
+the title-game winner a day or two after week 17, so run the build by hand then
+to post the final standings without waiting for the next game window. The odds
+commands refuse to run after lock, `--force` included. After lock the build also copies
 every slip into `data/sportsbook/bets.json`, so the record lives in the repo
 too. The page re-checks every saved bet against the book, voiding (and
 refunding) any bet with the wrong odds or against the bettor's own team, and
