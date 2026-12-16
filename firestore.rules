@@ -6,13 +6,16 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function beforeLock() { return request.time < timestamp.value(1797556500000); }
     function isTeam(rid) { return rid in ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14']; }
+    // A slip's id is "{teamId}_{12-character secret code}". Only the device that made the code
+    // (or someone it's shared with) knows it, and listing is closed until lock, so slips stay private.
+    function isSlip(rid) { return rid.matches('[0-9]+_[A-Z2-9]{12}') && isTeam(rid.split('_')[0]); }
 
-    // slips/{teamId}: the bets. A team's own slip can be loaded any time; the whole list
+    // slips/{teamId}_{code}: the bets. Loadable only by its exact id; the whole list
     // (everyone's bets) opens up only at lock. No writes at all from lock on.
     match /slips/{rid} {
-      allow get: if true;
+      allow get: if isSlip(rid);
       allow list: if !beforeLock();
-      allow create, update: if beforeLock() && isTeam(rid)
+      allow create, update: if beforeLock() && isSlip(rid)
         && request.resource.data.keys().hasOnly(['bets', 'at'])
         && request.resource.data.bets is list && request.resource.data.bets.size() <= 60
         && request.resource.data.at == request.time;

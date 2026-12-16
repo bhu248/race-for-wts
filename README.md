@@ -166,7 +166,14 @@ name (no accounts: honor system, the link only goes to the league) and save
 their bets to Firebase Firestore. Firestore's security rules
 (`firestore.rules`, enforced on Google's servers) refuse every write after
 lock, so bets can't change once the playoffs start, and only open up the full
-list of slips at lock. The Firebase web config in
+list of slips at lock. Each slip is saved as `slips/<teamId>_<code>`, where the
+code is a random 12-character bet code made on the manager's device (shown on
+their slip so they can load it elsewhere). A slip can only be read by its exact
+id, so before lock nobody can look up anyone else's bets. If a team ends up with
+two slips (bets placed from a second device without the code), the newest one
+counts. No market pays a manager for scoring less: team markets only allow
+backing your own team, nobody can bet the Under on the playoffs' top score,
+and title contenders can't bet the Under on the title-game total. The Firebase web config in
 `data/sportsbook/firebase.json` is public by design. No secrets.
 
 ```
@@ -192,4 +199,5 @@ any slip staking more than the bankroll.
    `data/sportsbook/firebase.json` and rebuild.
 
 No sign-in providers to set up. To fix a slip someone saved under the wrong
-name before lock, delete `slips/<teamId>` and `saved/<teamId>` in the console.
+name before lock, delete that team's `slips/<teamId>_<code>` and
+`saved/<teamId>` in the console.

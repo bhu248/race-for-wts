@@ -2,217 +2,389 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
 <title>Bryan Bucks Sportsbook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#eceee6; --surface:#ffffff; --surface-2:#e0e3d8;
-    --text:#1c1f1a; --text-dim:#676b5f;
-    --accent:#1d4f73; --accent-soft:#dbe7f0; --accent-ink:#eef5fb;
-    --good:#1f7a4d; --good-soft:#dcefe3;
-    --bad:#9b2c35; --bad-soft:#f4dfe1;
-    --gold:#94670a; --gold-soft:#f5eac9;
-    --border:#d6d8cb;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#14171a; --surface:#1d2126; --surface-2:#272c32;
-      --text:#eef1ec; --text-dim:#9ea59a;
-      --accent:#7fb6dc; --accent-soft:#1d3142; --accent-ink:#0d1b26;
-      --good:#52b585; --good-soft:#18302a;
-      --bad:#e2848c; --bad-soft:#3a1f23;
-      --gold:#e0b54c; --gold-soft:#3a3018;
-      --border:#323840;
-    }
+    --bg:#0a0e13; --panel:#121820; --panel-2:#18202b; --panel-3:#202a37; --line:#253142;
+    --text:#eef3f8; --dim:#8b9bb0; --faint:#5d6c80;
+    --green:#1fd67a; --green-2:#17b565; --green-ink:#03160b; --green-soft:rgba(31,214,122,0.12);
+    --gold:#f6c445; --gold-soft:rgba(246,196,69,0.13);
+    --red:#ff5d6c; --red-soft:rgba(255,93,108,0.12);
+    --blue:#56a8ff;
+    --r:10px;
   }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
-  body{ background:var(--bg); color:var(--text); font-family:"Public Sans", ui-sans-serif, system-ui, sans-serif;
-        min-height:100vh; padding:34px 16px 60px; line-height:1.45; }
+  body{ background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.4;
+        min-height:100vh; -webkit-font-smoothing:antialiased; font-feature-settings:"tnum" 1; }
   [hidden]{ display:none !important; }
-  .num{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-variant-numeric:tabular-nums; }
-  .wrap{ max-width:1060px; margin:0 auto; }
-  .eyebrow{ font-family:"IBM Plex Mono", monospace; font-size:0.66rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); margin:0 0 6px; }
-  h1{ font-family:"Fraunces", Georgia, serif; font-weight:600; font-size:clamp(2.1rem, 7vw, 2.9rem); line-height:0.98; margin:0; }
-  h2{ font-family:"Fraunces", Georgia, serif; font-weight:600; font-size:1.3rem; margin:0 0 4px; }
-  h3{ font-size:0.95rem; margin:0; }
-  .lede{ margin:10px 0 0; color:var(--text-dim); font-size:0.95rem; max-width:64ch; }
-  .sub{ margin:0 0 14px; color:var(--text-dim); font-size:0.86rem; max-width:70ch; }
-  section{ margin-top:30px; }
-  .card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05); }
-  .tag{ display:inline-block; font-family:"IBM Plex Mono", monospace; font-size:0.6rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; border-radius:99px; padding:3px 8px; background:var(--surface-2); color:var(--text-dim); white-space:nowrap; }
-  .tag.good{ background:var(--good-soft); color:var(--good); }
-  .tag.bad{ background:var(--bad-soft); color:var(--bad); }
-  .tag.gold{ background:var(--gold-soft); color:var(--gold); }
-  .tag.acc{ background:var(--accent-soft); color:var(--accent); }
-  .btn{ font-family:"IBM Plex Mono", monospace; font-size:0.72rem; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; background:var(--accent); color:var(--accent-ink); border:1px solid var(--accent); border-radius:8px; padding:9px 13px; cursor:pointer; }
-  .btn:hover{ filter:brightness(1.08); }
-  .btn:disabled{ opacity:0.45; cursor:not-allowed; filter:none; }
-  .btn.ghost{ background:transparent; color:var(--accent); }
+  button{ font:inherit; color:inherit; }
+  a{ color:var(--green); }
+  .cond{ font-family:"Barlow Condensed", Inter, sans-serif; letter-spacing:0.01em; }
+  .up{ text-transform:uppercase; letter-spacing:0.06em; }
 
-  /* top strip */
-  .strip{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-top:20px; }
-  @media (max-width:700px){ .strip{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
-  .stat .k{ font-family:"IBM Plex Mono", monospace; font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim); }
-  .stat .v{ font-family:"Fraunces", Georgia, serif; font-size:1.45rem; font-weight:600; margin-top:2px; }
-  .stat .s{ font-size:0.76rem; color:var(--text-dim); }
+  /* ---------- top bar */
+  .top{ position:sticky; top:0; z-index:30; background:rgba(10,14,19,0.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  .topin{ max-width:1240px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:14px; }
+  .logo{ display:flex; align-items:center; gap:9px; text-decoration:none; color:var(--text); }
+  .mark{ width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg, var(--green), #0ea35a); color:var(--green-ink);
+         display:grid; place-items:center; font-family:"Barlow Condensed"; font-weight:800; font-size:1.05rem; box-shadow:0 0 18px rgba(31,214,122,0.35); }
+  .word{ line-height:0.95; }
+  .word b{ font-family:"Barlow Condensed"; font-weight:800; font-size:1.25rem; letter-spacing:0.03em; display:block; }
+  .word small{ font-size:0.6rem; color:var(--green); font-weight:700; letter-spacing:0.22em; }
+  .spacer{ flex:1; }
+  .bal{ display:flex; flex-direction:column; align-items:flex-end; padding:5px 12px; border-radius:9px; background:var(--panel-2); border:1px solid var(--line); }
+  .bal .k{ font-size:0.58rem; color:var(--dim); font-weight:700; letter-spacing:0.12em; text-transform:uppercase; }
+  .bal .v{ font-weight:800; font-size:1rem; color:var(--gold); }
+  .user{ display:flex; align-items:center; gap:8px; padding:4px 10px 4px 4px; border-radius:99px; background:var(--panel-2); border:1px solid var(--line); cursor:pointer; }
+  .user:hover{ border-color:var(--faint); }
+  .user .nm{ font-weight:600; font-size:0.82rem; max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .user .sw{ font-size:0.66rem; color:var(--dim); }
+  @media (max-width:560px){ .word small{ display:none; } .user .nm{ display:none; } .bal{ padding:4px 9px; } }
 
-  .layout{ display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:18px; align-items:start; }
-  @media (max-width:900px){ .layout{ grid-template-columns:1fr; } }
-  .slipcol{ position:sticky; top:14px; }
-  @media (max-width:900px){ .slipcol{ position:static; } }
+  /* ---------- ticker */
+  .ticker{ background:var(--panel); border-bottom:1px solid var(--line); overflow:hidden; white-space:nowrap; font-size:0.76rem; }
+  .ticker .track{ display:inline-flex; gap:34px; padding:7px 0; animation:tick 48s linear infinite; }
+  .ticker:hover .track{ animation-play-state:paused; }
+  .ticker span{ color:var(--dim); }
+  .ticker b{ color:var(--text); font-weight:600; }
+  .ticker .g{ color:var(--green); font-weight:700; }
+  .ticker .live{ color:var(--red); font-weight:800; }
+  @keyframes tick{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce){ .ticker .track{ animation:none; } }
 
-  /* markets */
-  .group{ margin-bottom:26px; }
-  .group > h2{ margin-bottom:10px; }
-  .markets{ display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:12px; }
-  .mk{ display:flex; flex-direction:column; gap:10px; }
-  .mk .desc{ font-size:0.78rem; color:var(--text-dim); margin-top:2px; }
-  .mk .result{ font-size:0.8rem; font-weight:600; }
-  .opts{ display:flex; flex-direction:column; gap:5px; }
-  .opts.two{ flex-direction:row; }
-  .opts.two .opt{ flex:1; }
-  .opt{ display:flex; align-items:center; gap:8px; width:100%; text-align:left; font:inherit; color:inherit;
-        background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:7px 10px; cursor:pointer; }
-  .opt:hover:not(:disabled){ border-color:var(--accent); }
-  .opt:disabled{ cursor:not-allowed; opacity:0.45; }
-  .opt.sel{ background:var(--accent-soft); border-color:var(--accent); }
-  .opt.won{ background:var(--good-soft); border-color:var(--good); opacity:1; }
-  .opt.lost{ opacity:0.45; text-decoration:line-through; }
-  .opt .who{ flex:1; min-width:0; }
-  .opt .nm{ font-weight:600; font-size:0.86rem; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .opt .mt{ font-size:0.7rem; color:var(--text-dim); display:block; }
-  .opt .od{ font-family:"IBM Plex Mono", monospace; font-weight:600; font-size:0.86rem; color:var(--accent); }
-  .opt.sel .od{ color:var(--accent); }
-  .opt .me{ font-size:0.6rem; }
-  .more{ font-size:0.76rem; color:var(--accent); background:none; border:none; cursor:pointer; padding:2px 0; text-align:left; font-family:inherit; }
+  /* ---------- tabs */
+  .tabs{ position:sticky; top:var(--toph, 55px); z-index:25; background:var(--bg); border-bottom:1px solid var(--line); }
+  .tabsin{ max-width:1240px; margin:0 auto; padding:0 16px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; }
+  .tabsin::-webkit-scrollbar{ display:none; }
+  .tab{ background:none; border:none; padding:12px 12px 10px; font-weight:700; font-size:0.8rem; color:var(--dim); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
+  .tab:hover{ color:var(--text); }
+  .tab.on{ color:var(--text); border-bottom-color:var(--green); }
 
-  /* slip */
-  .slip h2{ display:flex; justify-content:space-between; align-items:baseline; }
-  .slip label.k{ font-family:"IBM Plex Mono", monospace; font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim); display:block; margin:10px 0 4px; }
-  select, input[type=number]{ font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:7px; padding:7px 8px; width:100%; }
-  .pick{ border-top:1px solid var(--border); padding:9px 0; display:grid; grid-template-columns:1fr auto; gap:4px 8px; align-items:center; }
-  .pick .pl{ font-weight:600; font-size:0.86rem; }
-  .pick .pm{ font-size:0.72rem; color:var(--text-dim); grid-column:1; }
-  .pick .x{ background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:1rem; grid-row:1; grid-column:2; }
-  .pick .stakeRow{ grid-column:1 / -1; display:flex; gap:8px; align-items:center; }
-  .pick .stakeRow input{ width:96px; }
-  .pick .ret{ font-size:0.76rem; color:var(--text-dim); }
-  .pick.bad .pl{ color:var(--bad); }
-  .tot{ border-top:2px solid var(--border); margin-top:6px; padding-top:10px; font-size:0.84rem; display:grid; grid-template-columns:1fr auto; gap:3px; }
-  .tot .over{ color:var(--bad); font-weight:600; }
-  .err{ color:var(--bad); font-size:0.78rem; margin-top:8px; }
-  .ok{ color:var(--good); font-size:0.78rem; margin-top:8px; }
-  .empty{ color:var(--text-dim); font-size:0.84rem; padding:10px 0; }
-  .howto{ font-size:0.78rem; color:var(--text-dim); margin-top:10px; }
-  textarea.out{ width:100%; height:120px; font-family:"IBM Plex Mono", monospace; font-size:0.68rem; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:8px; margin-top:8px; }
+  /* ---------- page */
+  .page{ max-width:1240px; margin:0 auto; padding:18px 16px 120px; display:grid; grid-template-columns:minmax(0,1fr) 350px; gap:20px; align-items:start; }
+  @media (max-width:960px){ .page{ grid-template-columns:1fr; } }
+  .hero{ position:relative; overflow:hidden; border-radius:14px; padding:22px 22px 20px; border:1px solid #1d3a2c;
+         background:radial-gradient(120% 140% at 100% 0%, rgba(31,214,122,0.28), transparent 55%), radial-gradient(90% 120% at 0% 100%, rgba(246,196,69,0.16), transparent 60%), linear-gradient(135deg, #0f1f18, #101722); }
+  .hero .pill{ display:inline-block; font-size:0.62rem; font-weight:800; letter-spacing:0.14em; color:var(--green-ink); background:var(--green); padding:3px 8px; border-radius:4px; }
+  .hero h1{ font-family:"Barlow Condensed"; font-weight:800; font-size:clamp(1.9rem, 5vw, 2.7rem); line-height:0.98; margin:10px 0 6px; text-transform:uppercase; }
+  .hero h1 em{ font-style:normal; color:var(--gold); }
+  .hero p{ margin:0; color:#c3cfdb; max-width:56ch; font-size:0.9rem; }
+  .clock{ display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; align-items:center; }
+  .clock .u{ background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); border-radius:8px; min-width:56px; padding:6px 8px; text-align:center; }
+  .clock .u b{ display:block; font-family:"Barlow Condensed"; font-weight:800; font-size:1.6rem; line-height:1; }
+  .clock .u small{ font-size:0.56rem; color:var(--dim); font-weight:700; letter-spacing:0.14em; }
+  .clock .lbl{ font-size:0.72rem; color:var(--dim); margin-left:4px; }
+  .stats{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:12px; }
+  .stat{ background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:10px 12px; }
+  .stat .k{ font-size:0.6rem; color:var(--dim); font-weight:700; letter-spacing:0.12em; text-transform:uppercase; }
+  .stat .v{ font-family:"Barlow Condensed"; font-weight:800; font-size:1.4rem; margin-top:1px; }
+  .stat .s{ font-size:0.7rem; color:var(--faint); }
 
-  /* board */
-  table{ width:100%; border-collapse:collapse; font-size:0.86rem; }
-  th{ font-family:"IBM Plex Mono", monospace; font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim); font-weight:600; text-align:left; padding:0 6px 8px; }
-  th.r, td.r{ text-align:right; }
-  td{ padding:7px 6px; border-top:1px solid var(--border); vertical-align:middle; }
-  tr.row{ cursor:pointer; }
-  tr.row:hover td{ background:var(--bg); }
-  tr.lead td{ background:var(--gold-soft); }
-  .rank{ font-family:"IBM Plex Mono", monospace; font-size:0.72rem; color:var(--text-dim); width:24px; }
-  .mgr{ font-size:0.72rem; color:var(--text-dim); }
-  tr.detail td{ background:var(--bg); padding:8px 12px 12px; }
-  .bl{ display:flex; justify-content:space-between; gap:10px; font-size:0.8rem; padding:3px 0; }
-  .bl .bm{ color:var(--text-dim); }
-  .rules{ font-size:0.86rem; }
-  .rules ul{ margin:6px 0 0; padding-left:1.2rem; }
-  .rules li{ margin:4px 0; }
-  details summary{ cursor:pointer; font-weight:600; }
-  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
-  .chips .tag{ font-size:0.66rem; padding:5px 10px; text-transform:none; letter-spacing:0; }
-  .acct .note{ font-size:0.8rem; color:var(--text-dim); margin-top:4px; }
-  .acct .note b{ color:var(--text); }
-  .acct a{ color:var(--accent); }
-  .or{ text-align:center; font-size:0.72rem; color:var(--text-dim); margin:10px 0 6px; }
-  input[type=email]{ font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:7px; padding:7px 8px; flex:1; min-width:0; }
-  .foot{ margin-top:30px; font-size:0.76rem; color:var(--text-dim); }
+  .sec{ margin-top:26px; scroll-margin-top:110px; }
+  .sechead{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .sechead h2{ font-family:"Barlow Condensed"; font-weight:800; font-size:1.45rem; margin:0; text-transform:uppercase; letter-spacing:0.02em; }
+  .sechead span{ font-size:0.74rem; color:var(--dim); }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:12px; }
+
+  /* ---------- market cards */
+  .mk{ background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .mkh{ display:flex; align-items:center; gap:8px; padding:11px 14px; background:var(--panel-2); border-bottom:1px solid var(--line); }
+  .mkh h3{ margin:0; font-size:0.86rem; font-weight:700; flex:1; }
+  .chip{ font-size:0.58rem; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; padding:3px 7px; border-radius:4px; background:var(--panel-3); color:var(--dim); white-space:nowrap; }
+  .chip.g{ background:var(--green-soft); color:var(--green); }
+  .chip.y{ background:var(--gold-soft); color:var(--gold); }
+  .chip.r{ background:var(--red-soft); color:var(--red); }
+  .info{ width:20px; height:20px; border-radius:50%; border:1px solid var(--line); background:none; color:var(--dim); font-size:0.7rem; font-weight:700; cursor:pointer; flex:none; }
+  .info:hover{ color:var(--text); border-color:var(--faint); }
+  .mkd{ font-size:0.74rem; color:var(--dim); padding:8px 14px 0; }
+  .res{ font-size:0.76rem; font-weight:600; padding:8px 14px 0; }
+  .res.done{ color:var(--green); }
+  .rows{ padding:6px 8px 8px; }
+  .row{ display:flex; align-items:center; gap:10px; padding:6px 6px; border-radius:8px; }
+  .row + .row{ border-top:1px solid rgba(37,49,66,0.6); }
+  .row .who{ flex:1; min-width:0; }
+  .row .nm{ font-weight:600; font-size:0.86rem; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row .mt{ font-size:0.7rem; color:var(--dim); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .you{ font-size:0.55rem; font-weight:800; letter-spacing:0.08em; color:var(--green-ink); background:var(--green); border-radius:3px; padding:1px 4px; margin-left:5px; vertical-align:2px; }
+  .more{ display:block; width:100%; background:none; border:none; border-top:1px solid var(--line); color:var(--green); font-weight:700; font-size:0.74rem; padding:9px; cursor:pointer; }
+  .more:hover{ background:var(--panel-2); }
+
+  .av{ width:30px; height:30px; border-radius:50%; flex:none; object-fit:cover; background:var(--panel-3); display:grid; place-items:center; font-weight:800; font-size:0.72rem; color:#fff; }
+  .pos{ width:30px; height:30px; border-radius:8px; flex:none; display:grid; place-items:center; font-weight:800; font-size:0.62rem; letter-spacing:0.04em; background:var(--panel-3); color:var(--dim); }
+  .pos.QB{ background:rgba(255,93,108,0.16); color:#ff8c97; } .pos.RB{ background:rgba(31,214,122,0.14); color:#5fe7a1; }
+  .pos.WR{ background:rgba(86,168,255,0.16); color:#8ec4ff; } .pos.TE{ background:rgba(246,196,69,0.15); color:#f8d277; }
+
+  /* odds buttons */
+  .ob{ min-width:78px; height:44px; padding:0 10px; border-radius:8px; background:var(--panel-3); border:1px solid transparent; cursor:pointer;
+       display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; transition:background .12s, border-color .12s, transform .06s; }
+  .ob .o{ font-weight:800; font-size:0.92rem; color:var(--green); }
+  .ob .l{ font-size:0.66rem; color:var(--dim); font-weight:600; max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ob:hover:not(:disabled){ border-color:var(--green); background:#1f2d2a; }
+  .ob:active:not(:disabled){ transform:scale(0.97); }
+  .ob.sel{ background:var(--green); border-color:var(--green); }
+  .ob.sel .o, .ob.sel .l{ color:var(--green-ink); }
+  .ob:disabled{ cursor:not-allowed; }
+  .ob.blk{ opacity:0.32; }
+  .ob.blk .o{ color:var(--dim); }
+  .ob.won{ background:var(--gold-soft); border-color:var(--gold); }
+  .ob.won .o{ color:var(--gold); }
+  .ob.lost{ opacity:0.35; }
+  .ob.lost .o{ color:var(--dim); text-decoration:line-through; }
+  .pair{ display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px 14px 14px; }
+  .pair .ob{ height:54px; width:100%; }
+  .pair .ob .l{ font-size:0.74rem; color:var(--text); max-width:none; }
+
+  /* game cards (matchups) */
+  .game .gh{ display:flex; justify-content:space-between; padding:0 6px 4px; font-size:0.6rem; font-weight:800; letter-spacing:0.12em; color:var(--faint); text-transform:uppercase; }
+  .vs{ font-size:0.62rem; color:var(--faint); font-weight:700; padding:0 6px; }
+
+  /* ---------- bet slip */
+  .slipcol{ position:sticky; top:calc(var(--toph, 55px) + 57px); }
+  .slip{ background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; max-height:calc(100vh - 130px); }
+  .sliph{ display:flex; align-items:center; gap:8px; padding:13px 16px; background:var(--panel-2); border-bottom:1px solid var(--line); }
+  .sliph h2{ margin:0; font-family:"Barlow Condensed"; font-weight:800; font-size:1.25rem; text-transform:uppercase; flex:1; }
+  .count{ min-width:22px; height:22px; padding:0 6px; border-radius:99px; background:var(--green); color:var(--green-ink); font-weight:800; font-size:0.74rem; display:grid; place-items:center; }
+  .close{ display:none; background:none; border:none; color:var(--dim); font-size:1.4rem; cursor:pointer; line-height:1; }
+  .sub2{ display:flex; gap:6px; padding:9px 16px 0; }
+  .sub2 .chip{ font-size:0.62rem; }
+  .acct{ padding:8px 16px 0; font-size:0.76rem; color:var(--dim); }
+  .acct b{ color:var(--text); }
+  .acct a{ color:var(--green); font-weight:600; }
+  .picks{ overflow-y:auto; padding:6px 12px 4px; flex:1; }
+  .pick{ background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:6px 0; }
+  .pick.bad{ border-color:var(--red); }
+  .pk1{ display:flex; gap:8px; align-items:flex-start; }
+  .pk1 .x{ background:none; border:none; color:var(--faint); cursor:pointer; font-size:1rem; padding:0; line-height:1; }
+  .pk1 .x:hover{ color:var(--text); }
+  .pk1 .sel{ flex:1; min-width:0; }
+  .pk1 .sel b{ display:block; font-size:0.88rem; }
+  .pk1 .sel span{ font-size:0.7rem; color:var(--dim); }
+  .pk1 .od{ font-weight:800; color:var(--green); }
+  .pk2{ display:flex; gap:8px; align-items:center; margin-top:9px; }
+  .stake{ position:relative; width:112px; }
+  .stake span{ position:absolute; left:9px; top:50%; transform:translateY(-50%); color:var(--dim); font-weight:600; }
+  .stake input{ width:100%; padding:8px 8px 8px 20px; border-radius:7px; border:1px solid var(--line); background:var(--bg); color:var(--text); font:inherit; font-weight:700; }
+  .stake input:focus{ outline:none; border-color:var(--green); }
+  .towin{ flex:1; text-align:right; font-size:0.7rem; color:var(--dim); }
+  .towin b{ display:block; color:var(--text); font-size:0.86rem; }
+  .quick{ display:flex; gap:5px; margin-top:7px; }
+  .quick button{ flex:1; background:var(--panel-3); border:1px solid var(--line); border-radius:6px; padding:4px 0; font-size:0.68rem; font-weight:700; color:var(--dim); cursor:pointer; }
+  .quick button:hover{ color:var(--text); border-color:var(--faint); }
+  .why{ font-size:0.7rem; color:var(--red); margin-top:6px; }
+  .empty{ text-align:center; padding:26px 16px; color:var(--dim); font-size:0.8rem; }
+  .empty .tk{ font-size:2rem; opacity:0.6; }
+  .slipf{ border-top:1px solid var(--line); padding:12px 16px 14px; background:var(--panel); }
+  .tot{ display:grid; grid-template-columns:1fr auto; gap:3px 8px; font-size:0.8rem; color:var(--dim); }
+  .tot b{ color:var(--text); text-align:right; }
+  .tot .big{ color:var(--green); font-size:0.95rem; }
+  .tot .over{ color:var(--red); }
+  .place{ width:100%; margin-top:11px; border:none; border-radius:10px; padding:13px; background:var(--green); color:var(--green-ink);
+          font-family:"Barlow Condensed"; font-weight:800; font-size:1.15rem; letter-spacing:0.04em; text-transform:uppercase; cursor:pointer; box-shadow:0 6px 20px rgba(31,214,122,0.25); }
+  .place:hover:not(:disabled){ background:#34e38b; }
+  .place:disabled{ background:var(--panel-3); color:var(--faint); box-shadow:none; cursor:not-allowed; }
+  .place.done:disabled{ background:var(--green-soft); color:var(--green); }
+  .rowbtns{ display:flex; justify-content:space-between; margin-top:8px; }
+  .link{ background:none; border:none; color:var(--dim); font-size:0.72rem; font-weight:600; cursor:pointer; padding:0; }
+  .link:hover{ color:var(--text); }
+  .msg{ font-size:0.74rem; margin-top:8px; color:var(--dim); }
+  .msg.err{ color:var(--red); }
+  .msg.ok{ color:var(--green); }
+  .ticket{ margin-top:10px; border:1px dashed #2f5a45; background:rgba(31,214,122,0.06); border-radius:9px; padding:9px 11px; font-size:0.72rem; color:#b8d9c7; }
+  .ticket b{ color:var(--green); letter-spacing:0.06em; }
+  .slipbar{ display:none; }
+
+  @media (max-width:960px){
+    .slipcol{ position:fixed; inset:auto 0 0 0; top:auto; z-index:40; pointer-events:none; }
+    .slip{ display:none; pointer-events:auto; border-radius:16px 16px 0 0; max-height:82vh; box-shadow:0 -20px 50px rgba(0,0,0,0.6); }
+    .slipcol.open .slip{ display:flex; }
+    .slipcol.open .slipbar{ display:none; }
+    .close{ display:block; }
+    .slipbar{ pointer-events:auto; display:flex; align-items:center; gap:10px; margin:0 10px calc(10px + env(safe-area-inset-bottom)); padding:12px 16px; border-radius:12px; border:none; width:calc(100% - 20px);
+              background:var(--green); color:var(--green-ink); font-weight:800; box-shadow:0 10px 30px rgba(0,0,0,0.5); cursor:pointer; text-align:left; }
+    .slipbar .count{ background:var(--green-ink); color:var(--green); }
+    .slipbar .t{ flex:1; font-family:"Barlow Condensed"; font-size:1.1rem; text-transform:uppercase; letter-spacing:0.03em; }
+    .slipbar.empty0{ display:none; }
+  }
+
+  /* ---------- leaderboard */
+  .board{ background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .lb{ display:grid; grid-template-columns:34px minmax(0,1fr) auto auto auto; align-items:center; gap:10px; padding:9px 14px; border-top:1px solid var(--line); }
+  .lb.h{ border-top:none; background:var(--panel-2); font-size:0.6rem; font-weight:800; letter-spacing:0.12em; color:var(--dim); text-transform:uppercase; padding:9px 14px; }
+  .lb.clk{ cursor:pointer; }
+  .lb.clk:hover{ background:var(--panel-2); }
+  .lb .rk{ font-family:"Barlow Condensed"; font-weight:800; font-size:1.15rem; color:var(--dim); text-align:center; }
+  .lb .rk.m1{ color:var(--gold); } .lb .rk.m2{ color:#cfd8e3; } .lb .rk.m3{ color:#d9915a; }
+  .lb .tm{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .lb .tm div{ min-width:0; }
+  .lb .tm b{ display:block; font-size:0.86rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb .tm span{ font-size:0.7rem; color:var(--dim); }
+  .lb .n{ text-align:right; font-weight:700; min-width:84px; }
+  .lb .n.g{ color:var(--gold); font-size:0.95rem; }
+  .lb .n.d{ color:var(--dim); font-weight:600; }
+  .lb.pre{ grid-template-columns:34px minmax(0,1fr) auto auto; }
+  .det{ padding:4px 14px 12px 58px; background:var(--panel-2); }
+  .bl{ display:flex; justify-content:space-between; gap:10px; font-size:0.76rem; padding:5px 0; border-bottom:1px solid var(--line); }
+  .bl:last-child{ border-bottom:none; }
+  .bl .bm{ color:var(--dim); }
+  @media (max-width:600px){ .lb{ grid-template-columns:28px minmax(0,1fr) auto; } .lb .hide-s{ display:none; } .det{ padding-left:14px; } }
+
+  .rules{ background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+  .rules details{ border-top:1px solid var(--line); }
+  .rules details:first-child{ border-top:none; }
+  .rules summary{ cursor:pointer; padding:13px 16px; font-weight:700; list-style:none; display:flex; justify-content:space-between; }
+  .rules summary::after{ content:"+"; color:var(--dim); font-weight:800; }
+  .rules details[open] summary::after{ content:"−"; }
+  .rules ul{ margin:0; padding:0 16px 14px 34px; color:#c2cedb; font-size:0.84rem; }
+  .rules li{ margin:6px 0; }
+  .foot{ margin-top:22px; font-size:0.72rem; color:var(--faint); text-align:center; }
+
+  /* toast */
+  .toast{ position:fixed; left:50%; bottom:86px; transform:translateX(-50%) translateY(20px); opacity:0; z-index:60; pointer-events:none;
+          background:#0f241a; border:1px solid var(--green); color:var(--text); padding:9px 14px; border-radius:10px; font-size:0.8rem; font-weight:600;
+          box-shadow:0 12px 30px rgba(0,0,0,0.5); transition:opacity .18s, transform .18s; white-space:nowrap; }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast b{ color:var(--green); }
+  @media (min-width:961px){ .toast{ bottom:26px; } }
+
+  /* ---------- gate */
+  .gate{ position:fixed; inset:0; z-index:80; overflow-y:auto; padding:30px 16px;
+         background:radial-gradient(90% 60% at 50% 0%, rgba(31,214,122,0.18), transparent 60%), var(--bg); }
+  .gatein{ max-width:640px; margin:0 auto; text-align:center; }
+  .gate .logo{ justify-content:center; margin-bottom:22px; }
+  .gate h1{ font-family:"Barlow Condensed"; font-weight:800; font-size:clamp(2rem, 7vw, 3rem); text-transform:uppercase; line-height:0.95; margin:0 0 8px; }
+  .gate h1 em{ font-style:normal; color:var(--gold); }
+  .gate p{ color:var(--dim); margin:0 auto 22px; max-width:46ch; }
+  .gate h2{ font-size:0.7rem; font-weight:800; letter-spacing:0.16em; color:var(--green); text-transform:uppercase; margin:0 0 12px; }
+  .who{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:9px; text-align:left; }
+  .whob{ text-align:left; display:flex; align-items:center; gap:9px; padding:10px; border-radius:11px; background:var(--panel); border:1px solid var(--line); cursor:pointer; }
+  .whob:hover{ border-color:var(--green); background:#13211b; }
+  .whob .av{ width:36px; height:36px; }
+  .whob div{ min-width:0; }
+  .whob b{ display:block; font-size:0.84rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .whob span{ display:block; font-size:0.68rem; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .gate .fine{ font-size:0.72rem; color:var(--faint); margin-top:18px; }
+  body.gated{ overflow:hidden; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <p class="eyebrow">Fantasy playoffs side game</p>
-  <h1>Bryan Bucks Sportsbook</h1>
-  <p class="lede" id="lede"></p>
 
-  <div class="strip">
-    <div class="card stat"><div class="k">Bankroll</div><div class="v num" id="sBank"></div><div class="s">every manager, same start</div></div>
-    <div class="card stat"><div class="k" id="sLockK">Bets lock in</div><div class="v num" id="sLock"></div><div class="s" id="sLockS"></div></div>
-    <div class="card stat"><div class="k">Prize</div><div class="v num" id="sPrize"></div><div class="s">most Bryan Bucks after week 17</div></div>
-    <div class="card stat"><div class="k" id="sSlipsK">Bets saved</div><div class="v num" id="sSlips"></div><div class="s" id="sSlipsS"></div></div>
+<div class="gate" id="gate" hidden>
+  <div class="gatein">
+    <div class="logo"><div class="mark">BB</div><div class="word"><b>BRYAN BUCKS</b><small>SPORTSBOOK</small></div></div>
+    <h1>Fantasy playoffs.<br><em>$1,000</em> on the house.</h1>
+    <p>Bet your Bryan Bucks on the title, the matchups and the props. Most money after week 17 wins $20 of real cash.</p>
+    <h2>Who's betting?</h2>
+    <div class="who" id="whoGrid"></div>
+    <p class="fine">Honor system: tap yourself. This device remembers you after this.</p>
   </div>
-
-  <section id="boardSec">
-    <h2 id="boardTitle">Standings</h2>
-    <p class="sub" id="boardSub"></p>
-    <div class="card"><table id="board"></table></div>
-  </section>
-
-  <section>
-    <div class="layout">
-      <div id="markets"></div>
-      <div class="slipcol" id="slipCol">
-        <div class="card slip">
-          <h2>Bet slip <span class="tag gold" id="slipCount">0 picks</span></h2>
-          <div id="acct" class="acct"></div>
-          <div id="picks"></div>
-          <div class="tot" id="tot"></div>
-          <div class="err" id="slipErr"></div>
-          <div style="display:flex; gap:8px; margin-top:12px;">
-            <button class="btn" id="save">Save my bets</button>
-            <button class="btn ghost" id="clear">Clear</button>
-          </div>
-          <div class="ok" id="saveMsg"></div>
-          <p class="howto">Change and re-save as often as you like until lock. After that, the server refuses every change, including Bryan's. Your bets are hidden from everyone else until then.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="card rules">
-    <h2>House rules</h2>
-    <ul id="rules"></ul>
-    <details style="margin-top:12px;">
-      <summary>Reading the odds, and how they were set</summary>
-      <ul>
-        <li><b>+300</b> means a $100 bet wins $300 profit (you get $400 back). <b>-125</b> means you risk $125 to win $100 profit (you get $225 back). The slip shows the exact return for every pick.</li>
-        <li id="howSet"></li>
-        <li>Each team's weekly score is drawn around its best possible lineup under Sleeper's projections for that week (league scoring), adjusted by how projections compared to real scores this season and blended with recent form. Players are drawn around Sleeper's weekly projections, with a small chance of an injury ending their season.</li>
-        <li>The book keeps a small house edge (about 5% on two-way bets, 12% on futures), so the listed odds are a bit shorter than the true chances. The odds were fixed when the book opened and never change.</li>
-      </ul>
-    </details>
-  </section>
-
-  <p class="foot" id="foot"></p>
 </div>
 
+<header class="top">
+  <div class="topin">
+    <a class="logo" href="#"><div class="mark">BB</div><div class="word"><b>BRYAN BUCKS</b><small>SPORTSBOOK</small></div></a>
+    <div class="spacer"></div>
+    <div class="bal" title="Your $1,000 minus what's on your slip"><span class="k" id="balK">Available</span><span class="v" id="balV">$1,000.00</span></div>
+    <button class="user" id="userChip" hidden title="Switch who's betting"><span id="userAv"></span><span class="nm" id="userNm"></span><span class="sw">▾</span></button>
+  </div>
+</header>
+<div class="ticker" aria-hidden="true"><div class="track" id="ticker"></div></div>
+<nav class="tabs"><div class="tabsin" id="tabs"></div></nav>
+
+<main class="page">
+  <div>
+    <div class="hero">
+      <span class="pill" id="heroPill">PLAYOFF SPECIAL</span>
+      <h1 id="heroH"></h1>
+      <p id="lede"></p>
+      <div class="clock" id="clock"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Starting bankroll</div><div class="v" id="sBank"></div><div class="s">every manager</div></div>
+      <div class="stat"><div class="k" id="sSlipsK">Slips in</div><div class="v" id="sSlips"></div><div class="s" id="sSlipsS"></div></div>
+      <div class="stat"><div class="k">Grand prize</div><div class="v" id="sPrize" style="color:var(--gold)"></div><div class="s">real cash</div></div>
+    </div>
+
+    <div id="markets"></div>
+
+    <section class="sec" id="sec-board">
+      <div class="sechead"><h2 id="boardTitle">Leaderboard</h2><span id="boardSub"></span></div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <section class="sec" id="sec-rules">
+      <div class="sechead"><h2>House rules</h2></div>
+      <div class="rules">
+        <details open><summary>The rules</summary><ul id="rules"></ul></details>
+        <details><summary>Reading the odds</summary><ul>
+          <li><b>+300</b>: a $100 bet wins $300 profit ($400 back). <b>−125</b>: risk $125 to win $100 profit ($225 back). The slip does the math for you.</li>
+          <li>The book keeps a small house edge (about 5% on two-way bets, 12% on futures), so the odds are a little shorter than the true chances.</li>
+        </ul></details>
+        <details><summary>How the lines were set</summary><ul>
+          <li id="howSet"></li>
+          <li>Each team's weekly score is drawn around its best lineup under Sleeper's projections (league scoring), adjusted by how projections compared to real scores this season and blended with recent form. Players are drawn around their weekly projections, with a small chance an injury ends their season.</li>
+          <li>The odds were fixed when the book opened and never move.</li>
+        </ul></details>
+      </div>
+    </section>
+    <p class="foot" id="foot"></p>
+  </div>
+
+  <aside class="slipcol" id="slipCol">
+    <div class="slip">
+      <div class="sliph"><h2>Bet slip</h2><span class="count" id="slipCount">0</span><button class="close" id="slipClose" aria-label="Close bet slip">×</button></div>
+      <div class="sub2"><span class="chip g">Singles</span><span class="chip">Fixed odds</span></div>
+      <div class="acct" id="acct"></div>
+      <div class="picks" id="picks"></div>
+      <div class="slipf">
+        <div class="tot" id="tot"></div>
+        <button class="place" id="save">Place bets</button>
+        <div class="rowbtns"><button class="link" id="clear">Remove all</button><span class="link" id="lockNote" style="cursor:default"></span></div>
+        <div class="msg" id="saveMsg"></div>
+        <div id="slipErr" class="msg err"></div>
+        <div class="ticket" id="ticket" hidden></div>
+      </div>
+    </div>
+    <button class="slipbar empty0" id="slipBar"><span class="count" id="barCount">0</span><span class="t">Bet slip</span><span id="barAmt"></span></button>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+
 <script type="module">
-const D = {"book":{"season":"2026","lock":"2026-12-18T01:15:00Z","lockNote":"San Francisco 49ers at Los Angeles Chargers, week 15 kickoff","bankroll":1000,"minStake":5,"prize":"$20","weeks":{"1":15,"2":16,"3":17},"sims":40000,"seed":20261215,"set":"2026-12-16T00:39:46Z","teams":[{"id":1,"name":"Pharaoh Joe","manager":"Bluefootedtoby","rec":"10-4","mu":[109.3,110.3,110.2]},{"id":2,"name":"vnkn","manager":"vnkn","rec":"10-4","mu":[127.9,121.7,120.3]},{"id":3,"name":"bigBurger221","manager":"bigBurger221","rec":"5-9","mu":[105.5,103.6,103.8]},{"id":4,"name":"Claude Antonelli","manager":"caiismyname","rec":"4-10","mu":[103.0,100.2,95.9]},{"id":5,"name":"Moik","manager":"Coolmark","rec":"4-10","mu":[95.8,97.1,97.6]},{"id":6,"name":"Hakuna Matata","manager":"EATTHEPAIN","rec":"6-8","mu":[103.2,105.2,110.3]},{"id":7,"name":"Chaffers Eats Ass","manager":"Sean17977","rec":"5-9","mu":[96.0,97.9,97.4]},{"id":8,"name":"Volkswagen Jettas","manager":"bhu248","rec":"6-8","mu":[118.0,110.4,110.6]},{"id":9,"name":"BigWangs","manager":"awang1324","rec":"11-3","mu":[105.9,111.4,115.9]},{"id":10,"name":"lynnbear","manager":"lynnbear","rec":"7-7","mu":[101.5,109.5,106.8]},{"id":11,"name":"SgtGigglesIV","manager":"SgtGigglesIV","rec":"9-5","mu":[113.4,113.3,108.0]},{"id":12,"name":"Team Mehta","manager":"sm123456","rec":"4-10","mu":[91.9,87.3,98.0]},{"id":13,"name":"williamaz","manager":"willyaz","rec":"5-9","mu":[105.0,106.0,109.5]},{"id":14,"name":"Anon Akron Billionaire","manager":"aliu98","rec":"12-2","mu":[127.2,131.7,131.3]}],"markets":[{"id":"champ","title":"League champion","desc":"Wins the week 17 title game.","kind":"team","options":[{"id":"14","label":"Anon Akron Billionaire","team":14,"odds":-125,"fair":0.4948},{"id":"2","label":"vnkn","team":2,"odds":300,"fair":0.2222},{"id":"9","label":"BigWangs","team":9,"odds":490,"fair":0.1518},{"id":"11","label":"SgtGigglesIV","team":11,"odds":1450,"fair":0.058},{"id":"1","label":"Pharaoh Joe","team":1,"odds":1850,"fair":0.046},{"id":"10","label":"lynnbear","team":10,"odds":3200,"fair":0.0272}],"settle":{"type":"bracket","bracket":"W","m":6}},{"id":"consol","title":"Consolation bracket winner","desc":"Wins the consolation bracket's final (Sleeper's losers bracket, 1st place game, week 17).","kind":"team","options":[{"id":"8","label":"Volkswagen Jettas","team":8,"odds":210,"fair":0.2869},{"id":"13","label":"williamaz","team":13,"odds":400,"fair":0.1794},{"id":"6","label":"Hakuna Matata","team":6,"odds":500,"fair":0.1484},{"id":"3","label":"bigBurger221","team":3,"odds":525,"fair":0.1455},{"id":"4","label":"Claude Antonelli","team":4,"odds":925,"fair":0.0868},{"id":"7","label":"Chaffers Eats Ass","team":7,"odds":1300,"fair":0.0649},{"id":"5","label":"Moik","team":5,"odds":1400,"fair":0.0599},{"id":"12","label":"Team Mehta","team":12,"odds":3100,"fair":0.0281}],"settle":{"type":"bracket","bracket":"L","m":9}},{"id":"wk15_W1","title":"Week 15: Pharaoh Joe vs SgtGigglesIV","desc":"Playoff round 1. Moneyline: pick the winner.","kind":"h2h","options":[{"id":"1","label":"Pharaoh Joe","team":1,"odds":110,"fair":0.4498},{"id":"11","label":"SgtGigglesIV","team":11,"odds":-135,"fair":0.5502}],"settle":{"type":"bracket","bracket":"W","m":1}},{"id":"wk15_W2","title":"Week 15: lynnbear vs vnkn","desc":"Playoff round 1. Moneyline: pick the winner.","kind":"h2h","options":[{"id":"10","label":"lynnbear","team":10,"odds":380,"fair":0.198},{"id":"2","label":"vnkn","team":2,"odds":-535,"fair":0.802}],"settle":{"type":"bracket","bracket":"W","m":2}},{"id":"wk15_L1","title":"Week 15: Team Mehta vs Volkswagen Jettas","desc":"Consolation round 1. Moneyline: pick the winner.","kind":"h2h","options":[{"id":"12","label":"Team Mehta","team":12,"odds":370,"fair":0.2009},{"id":"8","label":"Volkswagen Jettas","team":8,"odds":-520,"fair":0.7991}],"settle":{"type":"bracket","bracket":"L","m":1}},{"id":"wk15_L2","title":"Week 15: Chaffers Eats Ass vs williamaz","desc":"Consolation round 1. Moneyline: pick the winner.","kind":"h2h","options":[{"id":"7","label":"Chaffers Eats Ass","team":7,"odds":150,"fair":0.3841},{"id":"13","label":"williamaz","team":13,"odds":-185,"fair":0.6159}],"settle":{"type":"bracket","bracket":"L","m":2}},{"id":"wk15_L3","title":"Week 15: Moik vs bigBurger221","desc":"Consolation round 1. Moneyline: pick the winner.","kind":"h2h","options":[{"id":"5","label":"Moik","team":5,"odds":155,"fair":0.3763},{"id":"3","label":"bigBurger221","team":3,"odds":-190,"fair":0.6237}],"settle":{"type":"bracket","bracket":"L","m":3}},{"id":"wk15_L4","title":"Week 15: Claude Antonelli vs Hakuna Matata","desc":"Consolation round 1. Moneyline: pick the winner.","kind":"h2h","options":[{"id":"4","label":"Claude Antonelli","team":4,"odds":-110,"fair":0.4972},{"id":"6","label":"Hakuna Matata","team":6,"odds":-110,"fair":0.5028}],"settle":{"type":"bracket","bracket":"L","m":4}},{"id":"high","title":"Highest single-game score of the playoffs","desc":"Top score posted in any winners- or consolation-bracket game, weeks 15-17. Bye weeks and weeks a team has no bracket game don't count. Ties split the payout.","kind":"team","options":[{"id":"14","label":"Anon Akron Billionaire","team":14,"odds":220,"fair":0.2803},{"id":"2","label":"vnkn","team":2,"odds":310,"fair":0.2166},{"id":"8","label":"Volkswagen Jettas","team":8,"odds":875,"fair":0.0911},{"id":"11","label":"SgtGigglesIV","team":11,"odds":1150,"fair":0.0704},{"id":"9","label":"BigWangs","team":9,"odds":1300,"fair":0.0649},{"id":"1","label":"Pharaoh Joe","team":1,"odds":1600,"fair":0.0519},{"id":"13","label":"williamaz","team":13,"odds":1750,"fair":0.0485},{"id":"6","label":"Hakuna Matata","team":6,"odds":1800,"fair":0.0465},{"id":"3","label":"bigBurger221","team":3,"odds":2500,"fair":0.035},{"id":"10","label":"lynnbear","team":10,"odds":2700,"fair":0.0317},{"id":"4","label":"Claude Antonelli","team":4,"odds":3900,"fair":0.0222},{"id":"7","label":"Chaffers Eats Ass","team":7,"odds":5400,"fair":0.0163},{"id":"5","label":"Moik","team":5,"odds":5800,"fair":0.0151},{"id":"12","label":"Team Mehta","team":12,"odds":9200,"fair":0.0096}],"settle":{"type":"high"}},{"id":"mvp","title":"Playoff MVP: top scoring player, weeks 15-17","desc":"Most fantasy points (this league's scoring) across all three playoff weeks, any QB/RB/WR/TE/K, rostered or not. Ties split the payout.","kind":"player","options":[{"id":"9221","label":"Jahmyr Gibbs","pos":"RB","nfl":"DET","odds":470,"fair":0.1573,"note":"proj 71 pts"},{"id":"9488","label":"Jaxon Smith-Njigba","pos":"WR","nfl":"SEA","odds":850,"fair":0.0939,"note":"proj 62 pts"},{"id":"6770","label":"Joe Burrow","pos":"QB","nfl":"CIN","odds":1150,"fair":0.0718,"note":"proj 66 pts"},{"id":"4984","label":"Josh Allen","pos":"QB","nfl":"BUF","odds":1200,"fair":0.0695,"note":"proj 66 pts"},{"id":"8151","label":"Kenneth Walker III","pos":"RB","nfl":"KC","odds":1300,"fair":0.0633,"note":"proj 60 pts"},{"id":"11584","label":"Bucky Irving","pos":"RB","nfl":"TB","odds":2200,"fair":0.0388,"note":"proj 55 pts"},{"id":"8183","label":"Brock Purdy","pos":"QB","nfl":"SF","odds":2200,"fair":0.0386,"note":"proj 62 pts"},{"id":"4034","label":"Christian McCaffrey","pos":"RB","nfl":"SF","odds":2300,"fair":0.038,"note":"proj 55 pts"},{"id":"9509","label":"Bijan Robinson","pos":"RB","nfl":"ATL","odds":3000,"fair":0.0291,"note":"proj 53 pts"},{"id":"11604","label":"Brock Bowers","pos":"TE","nfl":"LV","odds":3100,"fair":0.0278,"note":"proj 49 pts"},{"id":"7523","label":"Trevor Lawrence","pos":"QB","nfl":"JAX","odds":3700,"fair":0.0236,"note":"proj 58 pts"},{"id":"7564","label":"Ja'Marr Chase","pos":"WR","nfl":"CIN","odds":4300,"fair":0.0202,"note":"proj 48 pts"},{"id":"8138","label":"James Cook III","pos":"RB","nfl":"BUF","odds":4400,"fair":0.02,"note":"proj 50 pts"},{"id":"6786","label":"CeeDee Lamb","pos":"WR","nfl":"DAL","odds":4500,"fair":0.0194,"note":"proj 49 pts"},{"id":"FIELD","label":"Anyone else","pos":"","nfl":"","odds":210,"fair":0.2887,"note":"every player not listed"}],"settle":{"type":"players","weeks":[15,17]}},{"id":"crown","title":"Season scoring crown, weeks 1-17","desc":"Most fantasy points (this league's scoring) over the whole fantasy season, weeks 1-17, any QB/RB/WR/TE/K. Ties split the payout.","kind":"player","options":[{"id":"9221","label":"Jahmyr Gibbs","pos":"RB","nfl":"DET","odds":-505,"fair":0.7453,"note":"327.4 so far"},{"id":"4984","label":"Josh Allen","pos":"QB","nfl":"BUF","odds":825,"fair":0.0969,"note":"295.5 so far"},{"id":"9488","label":"Jaxon Smith-Njigba","pos":"WR","nfl":"SEA","odds":1100,"fair":0.0759,"note":"289.8 so far"},{"id":"6770","label":"Joe Burrow","pos":"QB","nfl":"CIN","odds":1200,"fair":0.0678,"note":"290.8 so far"},{"id":"FIELD","label":"Anyone else","pos":"","nfl":"","odds":6200,"fair":0.0141,"note":"every player not listed"}],"settle":{"type":"players","weeks":[1,17]}},{"id":"hiou","title":"Highest single-game score: over/under 158.5","desc":"The same top score as the market above: any winners- or consolation-bracket game, weeks 15-17. (This season's best so far: 202.14.)","kind":"prop","options":[{"id":"Y","label":"Over 158.5","odds":-115,"fair":0.5116},{"id":"N","label":"Under 158.5","odds":-105,"fair":0.4884}],"settle":{"type":"hiou","line":158.5}},{"id":"tgt","title":"Title game total points: over/under 242.5","desc":"Both finalists' week 17 scores added together.","kind":"prop","options":[{"id":"Y","label":"Over 242.5","odds":-115,"fair":0.5054},{"id":"N","label":"Under 242.5","odds":-110,"fair":0.4946}],"settle":{"type":"tgt","line":242.5}},{"id":"mvpqb","title":"Is the Playoff MVP a quarterback?","desc":"Settles with the Playoff MVP market. If the top spot is tied, Yes wins if any of the tied players is a QB.","kind":"prop","options":[{"id":"Y","label":"Yes","odds":210,"fair":0.307},{"id":"N","label":"No","odds":-265,"fair":0.693}],"settle":{"type":"mvpqb"}}]},"firebase":{"apiKey":"AIzaSyBDEChnqo-qDrdN7oUfZzAx3OG-rZ81YRw","authDomain":"bryan-bucks.firebaseapp.com","projectId":"bryan-bucks","appId":"1:896110866858:web:8b4e2b95fca9b9da9dfbd3"},"locked":false,"results":{},"slips":{},"built":"2026-12-16T01:04:00Z","allSettled":false};
+const D = {"book":{"season":"2026","lock":"2026-12-18T01:15:00Z","lockNote":"San Francisco 49ers at Los Angeles Chargers, week 15 kickoff","bankroll":1000,"minStake":5,"prize":"$20","weeks":{"1":15,"2":16,"3":17},"sims":40000,"seed":20261215,"set":"2026-12-16T00:39:46Z","teams":[{"id":1,"name":"Pharaoh Joe","manager":"Bluefootedtoby","rec":"10-4","mu":[109.3,110.3,110.2]},{"id":2,"name":"vnkn","manager":"vnkn","rec":"10-4","mu":[127.9,121.7,120.3]},{"id":3,"name":"bigBurger221","manager":"bigBurger221","rec":"5-9","mu":[105.5,103.6,103.8]},{"id":4,"name":"Claude Antonelli","manager":"caiismyname","rec":"4-10","mu":[103.0,100.2,95.9]},{"id":5,"name":"Moik","manager":"Coolmark","rec":"4-10","mu":[95.8,97.1,97.6]},{"id":6,"name":"Hakuna Matata","manager":"EATTHEPAIN","rec":"6-8","mu":[103.2,105.2,110.3]},{"id":7,"name":"Chaffers Eats Ass","manager":"Sean17977","rec":"5-9","mu":[96.0,97.9,97.4]},{"id":8,"name":"Volkswagen Jettas","manager":"bhu248","rec":"6-8","mu":[118.0,110.4,110.6]},{"id":9,"name":"BigWangs","manager":"awang1324","rec":"11-3","mu":[105.9,111.4,115.9]},{"id":10,"name":"lynnbear","manager":"lynnbear","rec":"7-7","mu":[101.5,109.5,106.8]},{"id":11,"name":"SgtGigglesIV","manager":"SgtGigglesIV","rec":"9-5","mu":[113.4,113.3,108.0]},{"id":12,"name":"Team Mehta","manager":"sm123456","rec":"4-10","mu":[91.9,87.3,98.0]},{"id":13,"name":"williamaz","manager":"willyaz","rec":"5-9","mu":[105.0,106.0,109.5]},{"id":14,"name":"Anon Akron Billionaire","manager":"aliu98","rec":"12-2","mu":[127.2,131.7,131.3]}],"markets":[{"id":"champ","title":"League champion","desc":"Wins the week 17 title game.","kind":"team","options":[{"id":"14","label":"Anon Akron Billionaire","team":14,"odds":-125,"fair":0.4948},{"id":"2","label":"vnkn","team":2,"odds":300,"fair":0.2222},{"id":"9","label":"BigWangs","team":9,"odds":490,"fair":0.1518},{"id":"11","label":"SgtGigglesIV","team":11,"odds":1450,"fair":0.058},{"id":"1","label":"Pharaoh Joe","team":1,"odds":1850,"fair":0.046},{"id":"10","label":"lynnbear","team":10,"odds":3200,"fair":0.0272}],"settle":{"type":"bracket","bracket":"W","m":6}},{"id":"consol","title":"Consolation bracket winner","desc":"Wins the consolation bracket's final (Sleeper's losers bracket, 1st place game, week 17).","kind":"team","options":[{"id":"8","label":"Volkswagen Jettas","team":8,"odds":210,"fair":0.2869},{"id":"13","label":"williamaz","team":13,"odds":400,"fair":0.1794},{"id":"6","label":"Hakuna Matata","team":6,"odds":500,"fair":0.1484},{"id":"3","label":"bigBurger221","team":3,"odds":525,"fair":0.1455},{"id":"4","label":"Claude Antonelli","team":4,"odds":925,"fair":0.0868},{"id":"7","label":"Chaffers Eats Ass","team":7,"odds":1300,"fair":0.0649},{"id":"5","label":"Moik","team":5,"odds":1400,"fair":0.0599},{"id":"12","label":"Team Mehta","team":12,"odds":3100,"fair":0.0281}],"settle":{"type":"bracket","bracket":"L","m":9}},{"id":"wk15_W1","title":"Week 15: Pharaoh Joe vs SgtGigglesIV","desc":"Playoff round 1. Moneyline: pick the winner.","kind":"h2h","options":[{"id":"1","label":"Pharaoh Joe","team":1,"odds":110,"fair":0.4498},{"id":"11","label":"SgtGigglesIV","team":11,"odds":-135,"fair":0.5502}],"settle":{"type":"bracket","bracket":"W","m":1}},{"id":"wk15_W2","title":"Week 15: lynnbear vs vnkn","desc":"Playoff round 1. Moneyline: pick the winner.","kind":"h2h","options":[{"id":"10","label":"lynnbear","team":10,"odds":380,"fair":0.198},{"id":"2","label":"vnkn","team":2,"odds":-535,"fair":0.802}],"settle":{"type":"bracket","bracket":"W","m":2}},{"id":"wk15_L1","title":"Week 15: Team Mehta vs Volkswagen Jettas","desc":"Consolation round 1. Moneyline: pick the winner.","kind":"h2h","options":[{"id":"12","label":"Team Mehta","team":12,"odds":370,"fair":0.2009},{"id":"8","label":"Volkswagen Jettas","team":8,"odds":-520,"fair":0.7991}],"settle":{"type":"bracket","bracket":"L","m":1}},{"id":"wk15_L2","title":"Week 15: Chaffers Eats Ass vs williamaz","desc":"Consolation round 1. Moneyline: pick the winner.","kind":"h2h","options":[{"id":"7","label":"Chaffers Eats Ass","team":7,"odds":150,"fair":0.3841},{"id":"13","label":"williamaz","team":13,"odds":-185,"fair":0.6159}],"settle":{"type":"bracket","bracket":"L","m":2}},{"id":"wk15_L3","title":"Week 15: Moik vs bigBurger221","desc":"Consolation round 1. Moneyline: pick the winner.","kind":"h2h","options":[{"id":"5","label":"Moik","team":5,"odds":155,"fair":0.3763},{"id":"3","label":"bigBurger221","team":3,"odds":-190,"fair":0.6237}],"settle":{"type":"bracket","bracket":"L","m":3}},{"id":"wk15_L4","title":"Week 15: Claude Antonelli vs Hakuna Matata","desc":"Consolation round 1. Moneyline: pick the winner.","kind":"h2h","options":[{"id":"4","label":"Claude Antonelli","team":4,"odds":-110,"fair":0.4972},{"id":"6","label":"Hakuna Matata","team":6,"odds":-110,"fair":0.5028}],"settle":{"type":"bracket","bracket":"L","m":4}},{"id":"high","title":"Highest single-game score of the playoffs","desc":"Top score posted in any winners- or consolation-bracket game, weeks 15-17. Bye weeks and weeks a team has no bracket game don't count. Ties split the payout.","kind":"team","options":[{"id":"14","label":"Anon Akron Billionaire","team":14,"odds":220,"fair":0.2803},{"id":"2","label":"vnkn","team":2,"odds":310,"fair":0.2166},{"id":"8","label":"Volkswagen Jettas","team":8,"odds":875,"fair":0.0911},{"id":"11","label":"SgtGigglesIV","team":11,"odds":1150,"fair":0.0704},{"id":"9","label":"BigWangs","team":9,"odds":1300,"fair":0.0649},{"id":"1","label":"Pharaoh Joe","team":1,"odds":1600,"fair":0.0519},{"id":"13","label":"williamaz","team":13,"odds":1750,"fair":0.0485},{"id":"6","label":"Hakuna Matata","team":6,"odds":1800,"fair":0.0465},{"id":"3","label":"bigBurger221","team":3,"odds":2500,"fair":0.035},{"id":"10","label":"lynnbear","team":10,"odds":2700,"fair":0.0317},{"id":"4","label":"Claude Antonelli","team":4,"odds":3900,"fair":0.0222},{"id":"7","label":"Chaffers Eats Ass","team":7,"odds":5400,"fair":0.0163},{"id":"5","label":"Moik","team":5,"odds":5800,"fair":0.0151},{"id":"12","label":"Team Mehta","team":12,"odds":9200,"fair":0.0096}],"settle":{"type":"high"}},{"id":"mvp","title":"Playoff MVP: top scoring player, weeks 15-17","desc":"Most fantasy points (this league's scoring) across all three playoff weeks, any QB/RB/WR/TE/K, rostered or not. Ties split the payout.","kind":"player","options":[{"id":"9221","label":"Jahmyr Gibbs","pos":"RB","nfl":"DET","odds":470,"fair":0.1573,"note":"proj 71 pts"},{"id":"9488","label":"Jaxon Smith-Njigba","pos":"WR","nfl":"SEA","odds":850,"fair":0.0939,"note":"proj 62 pts"},{"id":"6770","label":"Joe Burrow","pos":"QB","nfl":"CIN","odds":1150,"fair":0.0718,"note":"proj 66 pts"},{"id":"4984","label":"Josh Allen","pos":"QB","nfl":"BUF","odds":1200,"fair":0.0695,"note":"proj 66 pts"},{"id":"8151","label":"Kenneth Walker III","pos":"RB","nfl":"KC","odds":1300,"fair":0.0633,"note":"proj 60 pts"},{"id":"11584","label":"Bucky Irving","pos":"RB","nfl":"TB","odds":2200,"fair":0.0388,"note":"proj 55 pts"},{"id":"8183","label":"Brock Purdy","pos":"QB","nfl":"SF","odds":2200,"fair":0.0386,"note":"proj 62 pts"},{"id":"4034","label":"Christian McCaffrey","pos":"RB","nfl":"SF","odds":2300,"fair":0.038,"note":"proj 55 pts"},{"id":"9509","label":"Bijan Robinson","pos":"RB","nfl":"ATL","odds":3000,"fair":0.0291,"note":"proj 53 pts"},{"id":"11604","label":"Brock Bowers","pos":"TE","nfl":"LV","odds":3100,"fair":0.0278,"note":"proj 49 pts"},{"id":"7523","label":"Trevor Lawrence","pos":"QB","nfl":"JAX","odds":3700,"fair":0.0236,"note":"proj 58 pts"},{"id":"7564","label":"Ja'Marr Chase","pos":"WR","nfl":"CIN","odds":4300,"fair":0.0202,"note":"proj 48 pts"},{"id":"8138","label":"James Cook III","pos":"RB","nfl":"BUF","odds":4400,"fair":0.02,"note":"proj 50 pts"},{"id":"6786","label":"CeeDee Lamb","pos":"WR","nfl":"DAL","odds":4500,"fair":0.0194,"note":"proj 49 pts"},{"id":"FIELD","label":"Anyone else","pos":"","nfl":"","odds":210,"fair":0.2887,"note":"every player not listed"}],"settle":{"type":"players","weeks":[15,17]}},{"id":"crown","title":"Season scoring crown, weeks 1-17","desc":"Most fantasy points (this league's scoring) over the whole fantasy season, weeks 1-17, any QB/RB/WR/TE/K. Ties split the payout.","kind":"player","options":[{"id":"9221","label":"Jahmyr Gibbs","pos":"RB","nfl":"DET","odds":-505,"fair":0.7453,"note":"327.4 so far"},{"id":"4984","label":"Josh Allen","pos":"QB","nfl":"BUF","odds":825,"fair":0.0969,"note":"295.5 so far"},{"id":"9488","label":"Jaxon Smith-Njigba","pos":"WR","nfl":"SEA","odds":1100,"fair":0.0759,"note":"289.8 so far"},{"id":"6770","label":"Joe Burrow","pos":"QB","nfl":"CIN","odds":1200,"fair":0.0678,"note":"290.8 so far"},{"id":"FIELD","label":"Anyone else","pos":"","nfl":"","odds":6200,"fair":0.0141,"note":"every player not listed"}],"settle":{"type":"players","weeks":[1,17]}},{"id":"hiou","title":"Highest single-game score: over/under 158.5","desc":"The same top score as the market above: any winners- or consolation-bracket game, weeks 15-17. (This season's best so far: 202.14.)","kind":"prop","options":[{"id":"Y","label":"Over 158.5","odds":-115,"fair":0.5116},{"id":"N","label":"Under 158.5","odds":-105,"fair":0.4884}],"settle":{"type":"hiou","line":158.5}},{"id":"tgt","title":"Title game total points: over/under 242.5","desc":"Both finalists' week 17 scores added together.","kind":"prop","options":[{"id":"Y","label":"Over 242.5","odds":-115,"fair":0.5054},{"id":"N","label":"Under 242.5","odds":-110,"fair":0.4946}],"settle":{"type":"tgt","line":242.5}},{"id":"mvpqb","title":"Is the Playoff MVP a quarterback?","desc":"Settles with the Playoff MVP market. If the top spot is tied, Yes wins if any of the tied players is a QB.","kind":"prop","options":[{"id":"Y","label":"Yes","odds":210,"fair":0.307},{"id":"N","label":"No","odds":-265,"fair":0.693}],"settle":{"type":"mvpqb"}}]},"avatars":{"1":"https://sleepercdn.com/uploads/624ce0fbb3c35a93bd6a9249d9be0a34.jpg","2":"https://sleepercdn.com/avatars/thumbs/d55d1f7075eda01948318de4af616075","4":"https://sleepercdn.com/uploads/e810c97fd3f5ae3a1bc17c429b13b211.jpg","5":"https://sleepercdn.com/uploads/2e6abeab1c94cf511cba8d4398868143.jpg","6":"https://sleepercdn.com/uploads/d38d2295b7bdf9c86d73e0bd380b0194.jpg","7":"https://sleepercdn.com/uploads/3b5bdd5d02c10ccfc0d86479d3a06af0.jpg","8":"https://sleepercdn.com/uploads/29d893869a07c4f36adb9379c73e362c.jpg","9":"https://sleepercdn.com/avatars/thumbs/a287247e1c5abe4bc64a09320eaf648e","10":"https://sleepercdn.com/avatars/thumbs/8eb8f8bf999945d523f2c4033f70473e","11":"https://sleepercdn.com/avatars/thumbs/b319fdf8b7b5b0359d3c78622ba4d70c","12":"https://sleepercdn.com/avatars/thumbs/4f4090e5e9c3941414db40a871e3e909","13":"https://sleepercdn.com/avatars/thumbs/8b221d4dbf0c1a1bba3fb3e128b9dad4","14":"https://sleepercdn.com/uploads/3952f1c17e7f36560269466297a7dd5d.jpg"},"firebase":{"apiKey":"AIzaSyBDEChnqo-qDrdN7oUfZzAx3OG-rZ81YRw","authDomain":"bryan-bucks.firebaseapp.com","projectId":"bryan-bucks","appId":"1:896110866858:web:8b4e2b95fca9b9da9dfbd3"},"locked":false,"results":{},"slips":{},"built":"2026-12-16T01:30:19Z","allSettled":false};
 const B = D.book;
 const LOCK = new Date(B.lock);
 const KEY = "bryanBucksSlip:" + B.season;
 const teams = Object.fromEntries(B.teams.map(t => [t.id, t]));
 const markets = Object.fromEntries(B.markets.map(m => [m.id, m]));
+const AV = D.avatars || {};
 const locked = () => Date.now() >= LOCK.getTime();
 const $ = id => document.getElementById(id);
 
 const money = (x, cents) => "$" + Number(x).toLocaleString("en-US", {minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0});
-const odds = o => (o > 0 ? "+" : "") + o;
+const odds = o => (o > 0 ? "+" : "−") + Math.abs(o);
 const dec = o => 1 + (o > 0 ? o / 100 : 100 / -o);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const optOf = (mid, oid) => markets[mid] && markets[mid].options.find(o => o.id === oid);
 const when = d => d ? new Date(d).toLocaleString(undefined, {weekday: "short", hour: "numeric", minute: "2-digit"}) : "";
+const lockStr = LOCK.toLocaleString(undefined, {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"});
+
+// ---------- avatars
+const HUES = [152, 205, 265, 330, 20, 45, 180, 290, 5, 100, 225, 60, 310, 130];
+function avatar(id, cls = "av") {
+  const t = teams[id], url = AV[String(id)];
+  const init = (t.manager || t.name).replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase();
+  const fb = `<span class="${cls}" style="background:hsl(${HUES[(id - 1) % HUES.length]} 55% 34%)">${esc(init)}</span>`;
+  if (!url) return fb;
+  return `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy" onerror="this.outerHTML=this.dataset.fb" data-fb="${esc(fb)}">`;
+}
 
 // ---------- state
-// S.picks: the slip being edited. In Firebase it's saved per team as slips/{teamId}.
 let S = {picks: []};
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.picks)) S.picks = s.picks; } catch (e) {}
 S.picks = S.picks.filter(p => optOf(p.m, p.o));
@@ -229,95 +401,196 @@ const F = {             // saving state (Firebase)
   loading: false,       // fetching this team's saved slip; saving waits for it
   msg: "", msgErr: false,
   slips: null,          // after lock: every slip, read live
+  codeOpen: false,      // the "have a bet code?" box is showing
   api: null,
 };
+// Each team's slip is saved as slips/{teamId}_{secret code}. The code lives on this device; with it you can
+// load your bets anywhere, and without it nobody can look them up before lock.
+const CODE_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const codeKey = team => `bryanBucksCode:${B.season}:${team}`;
+const getCode = team => { try { return localStorage.getItem(codeKey(team)) || ""; } catch (e) { return ""; } };
+const setCode = (team, c) => { try { localStorage.setItem(codeKey(team), c); } catch (e) {} };
+const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(12)), x => CODE_ABC[x % CODE_ABC.length]).join("");
+const cleanCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const showCode = c => c.replace(/(.{4})(?=.)/g, "$1-");
+const slipId = (team, c) => `${team}_${c}`;
 const sig = picks => JSON.stringify(picks.map(p => [p.m, p.o, +p.stake]).sort());
 const me = () => F.team || 0;
+const staked = () => S.picks.reduce((a, p) => a + (+p.stake || 0), 0);
 
-// You can't bet against yourself: in a team market you're part of, only your own team is allowed.
+// No bet may pay you for scoring less. Returns why a pick is off limits for this team, or "".
+//  - team markets you're in (title, consolation, your matchup): only your own team.
+//  - Under on the playoffs' top score: every team's score counts toward it, so nobody.
+//  - Under on the title-game total: any team still alive for the title could be in that game.
+// The highest-score market stays open: back anyone.
+const TITLE_TEAMS = new Set((markets.champ ? markets.champ.options : []).map(o => o.team));
 function blocked(m, o, team) {
-  if (!team || m.id === "high" || !(m.kind === "team" || m.kind === "h2h")) return false;
-  return m.options.some(x => x.team === team) && o.team !== team;
+  if (!team || !m || !o) return "";
+  if (m.id === "hiou" && o.id === "N") return "Every team's score counts toward this one, so nobody can bet the Under.";
+  if (m.id === "tgt" && o.id === "N" && TITLE_TEAMS.has(team)) return "You could play in the title game, so you can't bet the Under.";
+  if (m.id === "high" || !(m.kind === "team" || m.kind === "h2h")) return "";
+  return m.options.some(x => x.team === team) && o.team !== team ? "Your team is in this one, so you can only back yourself here." : "";
 }
 
-function optMeta(m, o) {
-  if (o.team) { const t = teams[o.team]; return `${t.rec}${t.manager ? " · " + t.manager : ""}`; }
-  if (o.pos) return `${o.pos}${o.nfl ? " · " + o.nfl : ""}${o.note ? " · " + o.note : ""}`;
-  return o.note || "";
+// ---------- sections / tabs
+const W1 = B.weeks["1"], W3 = B.weeks["3"];
+const SECTIONS = [
+  {id: "futures", tab: "Futures", title: "Championship futures", note: `Settles week ${W3}`, test: m => m.id === "champ" || m.id === "consol"},
+  {id: "games", tab: `Week ${W1}`, title: `Week ${W1} lines`, note: "Moneyline · first round", test: m => m.kind === "h2h"},
+  {id: "scoring", tab: "Scoring props", title: "Scoring props", note: `Weeks ${W1}–${W3}`, test: m => ["high", "hiou", "tgt"].includes(m.id)},
+  {id: "players", tab: "Player props", title: "Player props", note: "League scoring", test: m => ["mvp", "crown", "mvpqb"].includes(m.id)},
+];
+function renderTabs() {
+  const tabs = [...SECTIONS.map(s => [s.id, s.tab]), ["board", "Leaderboard"], ["rules", "Rules"]];
+  $("tabs").innerHTML = tabs.map(([id, t], i) => `<button class="tab${i ? "" : " on"}" data-s="${id}">${esc(t)}</button>`).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+    const el = $("sec-" + b.dataset.s); if (el) el.scrollIntoView({behavior: "smooth", block: "start"});
+  }));
+  IO = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) {
+      const id = e.target.id.replace("sec-", "");
+      $("tabs").querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.s === id));
+    }
+  }, {rootMargin: "-120px 0px -65% 0px"});
+  observeSections();
+}
+let IO = null;
+// Sections are redrawn often, so re-attach the tab highlighter to whatever is on the page now.
+function observeSections() {
+  if (!IO) return;
+  IO.disconnect();
+  document.querySelectorAll(".sec").forEach(s => IO.observe(s));
 }
 
 // ---------- markets
-const GROUPS = [
-  ["The big ones", m => m.id === "champ" || m.id === "consol"],
-  [`Week ${B.weeks["1"]} matchups`, m => m.kind === "h2h"],
-  ["Scoring", m => ["high", "hiou", "tgt"].includes(m.id)],
-  ["Players", m => ["mvp", "crown", "mvpqb"].includes(m.id)],
-];
 const expanded = {};
-
-function renderMarkets() {
+function oddsBtn(m, o, label) {
   const team = me(), isLocked = locked();
+  const r = D.results[m.id];
+  const share = r ? r.options[o.id] : null;
+  const sel = !isLocked && S.picks.some(p => p.m === m.id && p.o === o.id);
+  const blk = !isLocked && blocked(m, o, team);
+  const cls = ["ob", sel ? "sel" : "", blk ? "blk" : "", share > 0 ? "won" : "", share === 0 ? "lost" : ""].join(" ");
+  const tip = blk ? blk : `$100 to win ${money(100 * (dec(o.odds) - 1), true)}`;
+  return `<button class="${cls}" data-m="${m.id}" data-o="${esc(o.id)}" ${isLocked || blk ? "disabled" : ""} title="${esc(tip)}">
+    ${label ? `<span class="l">${esc(label)}</span>` : ""}<span class="o">${odds(o.odds)}</span></button>`;
+}
+function head(m, chip, title) {
+  const r = D.results[m.id];
+  const st = r && r.status === "settled" ? '<span class="chip g">Settled</span>' : locked() ? '<span class="chip r">Locked</span>' : chip || "";
+  return `<div class="mkh"><h3>${esc(title || m.title)}</h3>${st}<button class="info" data-info="${m.id}" title="${esc(m.desc)}">i</button></div>
+    <div class="mkd" id="desc-${m.id}" hidden>${esc(m.desc)}</div>
+    ${r && r.note ? `<div class="res${r.status === "settled" ? " done" : ""}">${r.status === "settled" ? "✓ " : "● "}${esc(r.note)}</div>` : ""}`;
+}
+function listCard(m) {
+  const LIMIT = 6;
+  const shown = expanded[m.id] || m.options.length <= LIMIT + 1 ? m.options : m.options.slice(0, LIMIT);
+  let h = `<div class="mk">${head(m, m.kind === "player" ? '<span class="chip y">Hot</span>' : "")}<div class="rows">`;
+  for (const o of shown) {
+    const ic = o.team ? avatar(o.team) : `<span class="pos ${esc(o.pos)}">${esc(o.pos || "ALL")}</span>`;
+    const meta = o.team ? `${teams[o.team].rec} · ${teams[o.team].manager}` : [o.nfl, o.note].filter(Boolean).join(" · ");
+    h += `<div class="row">${ic}<div class="who"><span class="nm">${esc(o.label)}${o.team && o.team === me() ? '<span class="you">YOU</span>' : ""}</span>
+      <span class="mt">${esc(meta)}</span></div>${oddsBtn(m, o)}</div>`;
+  }
+  h += `</div>`;
+  if (shown.length < m.options.length) h += `<button class="more" data-more="${m.id}">Show all ${m.options.length} ▾</button>`;
+  return h + `</div>`;
+}
+function gameCard(m) {
+  const bracket = m.desc.startsWith("Playoff") ? "Playoffs · Round 1" : "Consolation · Round 1";
+  let h = `<div class="mk game">${head(m, "", bracket)}<div class="rows"><div class="gh"><span>Week ${W1}</span><span>Moneyline</span></div>`;
+  m.options.forEach((o, i) => {
+    const t = teams[o.team];
+    h += `<div class="row">${avatar(o.team)}<div class="who"><span class="nm">${esc(t.name)}${o.team === me() ? '<span class="you">YOU</span>' : ""}</span>
+      <span class="mt">${esc(t.rec)} · ${esc(t.manager)}</span></div>${oddsBtn(m, o)}</div>`;
+  });
+  return h + `</div></div>`;
+}
+function pairCard(m) {
+  const why = locked() ? "" : m.options.map(o => blocked(m, o, me())).find(Boolean);
+  return `<div class="mk">${head(m)}<div class="pair">${m.options.map(o => oddsBtn(m, o, o.label)).join("")}</div>${why ? `<div class="mkd" style="padding:0 14px 12px;margin-top:-4px">${esc(why)}</div>` : ""}</div>`;
+}
+function renderMarkets() {
   let html = "";
-  for (const [title, test] of GROUPS) {
-    const ms = B.markets.filter(test);
+  for (const s of SECTIONS) {
+    const ms = B.markets.filter(s.test);
     if (!ms.length) continue;
-    html += `<div class="group"><h2>${esc(title)}</h2><div class="markets">`;
-    for (const m of ms) {
-      const r = D.results[m.id];
-      const two = m.options.length === 2, LIMIT = 8;
-      const shown = expanded[m.id] || m.options.length <= LIMIT + 1 ? m.options : m.options.slice(0, LIMIT);
-      html += `<div class="card mk"><div><h3>${esc(m.title)}</h3><div class="desc">${esc(m.desc)}</div>`;
-      if (r && r.note) html += `<div class="result" style="margin-top:6px">${r.status === "settled" ? "✅ " : "⏳ "}${esc(r.note)}</div>`;
-      html += `</div><div class="opts${two ? " two" : ""}">`;
-      for (const o of shown) {
-        const sel = !isLocked && S.picks.some(p => p.m === m.id && p.o === o.id);
-        const share = r ? r.options[o.id] : null;
-        const cls = ["opt", sel ? "sel" : "", share > 0 ? "won" : "", share === 0 ? "lost" : ""].join(" ");
-        const blk = blocked(m, o, team);
-        const tip = blk ? "Your team is in this one, so you can only back yourself here." : `$100 returns ${money(100 * dec(o.odds), true)}`;
-        html += `<button class="${cls}" data-m="${m.id}" data-o="${esc(o.id)}" ${isLocked || blk ? "disabled" : ""} title="${esc(tip)}">
-          <span class="who"><span class="nm">${esc(o.label)}${team && o.team === team ? ' <span class="tag acc me">you</span>' : ""}</span>
-          <span class="mt">${esc(optMeta(m, o))}</span></span>
-          <span class="od">${odds(o.odds)}</span></button>`;
-      }
-      if (shown.length < m.options.length) html += `<button class="more" data-more="${m.id}">Show all ${m.options.length} →</button>`;
-      html += `</div></div>`;
-    }
-    html += `</div></div>`;
+    html += `<section class="sec" id="sec-${s.id}"><div class="sechead"><h2>${esc(s.title)}</h2><span>${esc(s.note)}</span></div><div class="grid">`;
+    for (const m of ms) html += m.kind === "h2h" ? gameCard(m) : m.options.length === 2 ? pairCard(m) : listCard(m);
+    html += `</div></section>`;
   }
   const el = $("markets");
   el.innerHTML = html;
-  el.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => toggle(b.dataset.m, b.dataset.o)));
+  el.querySelectorAll(".ob").forEach(b => b.addEventListener("click", () => toggle(b.dataset.m, b.dataset.o)));
   el.querySelectorAll(".more").forEach(b => b.addEventListener("click", () => { expanded[b.dataset.more] = true; renderMarkets(); }));
+  el.querySelectorAll(".info").forEach(b => b.addEventListener("click", () => { const d = $("desc-" + b.dataset.info); d.hidden = !d.hidden; }));
+  observeSections();
 }
 
+let toastT;
+function toast(html) {
+  const t = $("toast"); t.innerHTML = html; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1600);
+}
 function toggle(mid, oid) {
   if (locked()) return;
   const i = S.picks.findIndex(p => p.m === mid && p.o === oid);
-  if (i >= 0) S.picks.splice(i, 1);
-  else S.picks.push({m: mid, o: oid, stake: 50});
+  const o = optOf(mid, oid);
+  if (i >= 0) { S.picks.splice(i, 1); toast(`Removed ${esc(o.label)}`); }
+  else {
+    const room = B.bankroll - staked();
+    S.picks.push({m: mid, o: oid, stake: Math.max(B.minStake, Math.min(25, room))});
+    toast(`Added <b>${esc(o.label)} ${odds(o.odds)}</b> to your slip`);
+  }
   saveLocal(); renderAll();
 }
 
 // ---------- "who are you?"
-function renderAcct() {
-  const box = $("acct");
+// Before lock, nobody gets in without picking a name. After lock there's nothing to bet on,
+// so the leaderboard is open to anyone.
+function renderGate() {
+  const show = !F.team && !locked();
+  $("gate").hidden = !show;
+  document.body.classList.toggle("gated", show);
+  if (!show || $("whoGrid").children.length) return;
   const list = B.teams.slice().sort((a, b) => (a.manager || a.name).localeCompare(b.manager || b.name, undefined, {sensitivity: "base"}));
-  if (!F.team) {
-    box.innerHTML = `<label class="k" for="whoSel">Who are you?</label>
-      <div style="display:flex;gap:6px"><select id="whoSel"><option value="">Pick your name…</option>${list.map(t =>
-        `<option value="${t.id}">${esc(t.manager || t.name)} (${esc(t.name)})</option>`).join("")}</select>
-      <button class="btn" id="whoBtn">That's me</button></div>`;
-    $("whoBtn").onclick = () => { const v = +$("whoSel").value; if (v) pickTeam(v); };
-    return;
-  }
-  const t = teams[F.team];
-  box.innerHTML = `<div class="note">Betting as <b>${esc(t.manager || t.name)}</b> (${esc(t.name)}) · <a href="#" id="notMe">not you?</a></div>`;
+  $("whoGrid").innerHTML = list.map(t => `<button class="whob" data-t="${t.id}">${avatar(t.id)}<div><b>${esc(t.manager || t.name)}</b><span>${esc(t.name)}</span></div></button>`).join("");
+  $("whoGrid").querySelectorAll(".whob").forEach(b => b.addEventListener("click", () => { window.scrollTo(0, 0); pickTeam(+b.dataset.t); }));
+}
+
+function renderUser() {
+  const t = F.team && teams[F.team];
+  $("userChip").hidden = !t || locked();
+  if (t) { $("userAv").innerHTML = avatar(t.id); $("userNm").textContent = t.manager || t.name; }
+  const left = B.bankroll - staked();
+  $("balK").textContent = locked() ? "Bankroll" : "Available";
+  $("balV").textContent = money(locked() ? myBank() : left, true);
+  $("balV").style.color = left < 0 ? "var(--red)" : "";
+}
+function myBank() {
+  if (!F.team) return B.bankroll;
+  const slips = F.slips || D.slips || {};
+  return scoreSlip(F.team, slips[F.team]).bank;
+}
+
+function renderAcct() {
+  const t = F.team && teams[F.team];
+  $("acct").innerHTML = t ? `Betting as <b>${esc(t.manager || t.name)}</b> · <a href="#" id="notMe">switch</a> · <a href="#" id="haveCode">have a bet code?</a>
+    <div id="codeBox" ${F.codeOpen ? "" : "hidden"} style="margin-top:7px"><div style="display:flex;gap:6px">
+      <input id="codeIn" placeholder="XXXX-XXXX-XXXX" autocomplete="off" style="flex:1;min-width:0;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;letter-spacing:0.08em;text-transform:uppercase">
+      <button class="link" id="codeGo" style="color:var(--green)">Load</button></div></div>` : "";
+  if (!t) return;
   $("notMe").onclick = e => { e.preventDefault(); pickTeam(0); };
+  $("haveCode").onclick = e => { e.preventDefault(); F.codeOpen = !F.codeOpen; $("codeBox").hidden = !F.codeOpen; if (F.codeOpen) $("codeIn").focus(); };
+  const go = () => F.api && F.api.loadCode(cleanCode($("codeIn").value));
+  $("codeGo").onclick = go;
+  $("codeIn").onkeydown = e => { if (e.key === "Enter") go(); };
 }
 
 async function pickTeam(team) {
-  F.team = team; F.savedSig = null; F.savedAt = null; F.msg = "";
+  // A different person on this browser starts from a blank slip (or their own saved one).
+  if (team !== F.team) { S.picks = []; saveLocal(); }
+  F.team = team; F.savedSig = null; F.savedAt = null; F.msg = ""; F.codeOpen = false;
   try { team ? localStorage.setItem(TEAM_KEY, String(team)) : localStorage.removeItem(TEAM_KEY); } catch (e) {}
   renderAll();
   if (team && F.api) await F.api.loadSlip(team);
@@ -328,61 +601,82 @@ function renderSlip() {
   if (locked()) { $("slipCol").hidden = true; return; }
   renderAcct();
   const team = me();
-  $("slipCount").textContent = S.picks.length + (S.picks.length === 1 ? " pick" : " picks");
+  $("slipCount").textContent = S.picks.length;
   const box = $("picks");
-  if (!S.picks.length) box.innerHTML = `<div class="empty">Tap any odds to add a bet.</div>`;
+  if (!S.picks.length) box.innerHTML = `<div class="empty"><div class="tk">🎟️</div>Your bet slip is empty.<br>Tap any odds to add a bet.</div>`;
   else box.innerHTML = S.picks.map((p, i) => {
     const m = markets[p.m], o = optOf(p.m, p.o), bad = blocked(m, o, team);
+    const win = (+p.stake || 0) * (dec(o.odds) - 1);
     return `<div class="pick${bad ? " bad" : ""}">
-      <div class="pl">${esc(o.label)} <span class="num" style="color:var(--accent)">${odds(o.odds)}</span></div>
-      <button class="x" data-i="${i}" title="Remove">×</button>
-      <div class="pm">${esc(m.title)}${bad ? " · not allowed: your team is in this one" : ""}</div>
-      <div class="stakeRow"><input type="number" min="${B.minStake}" step="5" value="${esc(p.stake)}" data-i="${i}" aria-label="Stake">
-      <span class="ret">returns <b class="num">${money((+p.stake || 0) * dec(o.odds), true)}</b></span></div></div>`;
+      <div class="pk1"><div class="sel"><b>${esc(o.label)}</b><span>${esc(m.title)}</span></div><span class="od">${odds(o.odds)}</span>
+        <button class="x" data-i="${i}" title="Remove">✕</button></div>
+      <div class="pk2"><label class="stake"><span>$</span><input type="number" inputmode="numeric" min="${B.minStake}" step="5" value="${esc(p.stake)}" data-i="${i}" aria-label="Wager"></label>
+        <div class="towin">To win<b data-w="${i}">${money(win, true)}</b></div></div>
+      <div class="quick">${[10, 25, 50, 100].map(v => `<button data-i="${i}" data-q="${v}">+$${v}</button>`).join("")}<button data-i="${i}" data-q="max">Max</button></div>
+      ${bad ? `<div class="why">Not allowed: ${esc(bad)}</div>` : ""}</div>`;
   }).join("");
   box.querySelectorAll(".x").forEach(b => b.addEventListener("click", () => { S.picks.splice(+b.dataset.i, 1); saveLocal(); renderAll(); }));
   box.querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
     const p = S.picks[+inp.dataset.i];
-    p.stake = inp.value === "" ? "" : Math.floor(+inp.value); saveLocal(); renderTotals();
-    inp.parentElement.querySelector(".ret b").textContent = money((+p.stake || 0) * dec(optOf(p.m, p.o).odds), true);
+    p.stake = inp.value === "" ? "" : Math.floor(+inp.value); saveLocal();
+    box.querySelector(`[data-w="${inp.dataset.i}"]`).textContent = money((+p.stake || 0) * (dec(optOf(p.m, p.o).odds) - 1), true);
+    renderTotals(); renderUser();
+  }));
+  box.querySelectorAll(".quick button").forEach(b => b.addEventListener("click", () => {
+    const p = S.picks[+b.dataset.i];
+    const others = staked() - (+p.stake || 0);
+    p.stake = b.dataset.q === "max" ? Math.max(0, B.bankroll - others) : (+p.stake || 0) + +b.dataset.q;
+    saveLocal(); renderSlip(); renderUser();
   }));
   renderTotals();
 }
 
 function problems() {
   const team = me(), out = [];
-  const staked = S.picks.reduce((a, p) => a + (+p.stake || 0), 0);
-  if (staked > B.bankroll) out.push(`That's ${money(staked)} staked; the most you have is ${money(B.bankroll)}.`);
-  if (S.picks.some(p => !Number.isInteger(+p.stake) || +p.stake < B.minStake)) out.push(`Every stake must be a whole number of at least ${money(B.minStake)}.`);
+  if (staked() > B.bankroll) out.push(`That's ${money(staked())} wagered; you only have ${money(B.bankroll)}.`);
+  if (S.picks.some(p => !Number.isInteger(+p.stake) || +p.stake < B.minStake)) out.push(`Every wager must be a whole number, at least ${money(B.minStake)}.`);
   if (S.picks.some(p => blocked(markets[p.m], optOf(p.m, p.o), team))) out.push("Remove the picks marked not allowed.");
   return out;
 }
 
 function renderTotals() {
-  const staked = S.picks.reduce((a, p) => a + (+p.stake || 0), 0);
-  const maxRet = S.picks.reduce((a, p) => a + (+p.stake || 0) * dec(optOf(p.m, p.o).odds), 0);
-  const left = B.bankroll - staked;
+  const st = staked();
+  const pay = S.picks.reduce((a, p) => a + (+p.stake || 0) * dec(optOf(p.m, p.o).odds), 0);
+  const left = B.bankroll - st;
   $("tot").innerHTML = `
-    <span>Staked</span><span class="num">${money(staked)}</span>
-    <span>Held back (kept as is)</span><span class="num ${left < 0 ? "over" : ""}">${money(left)}</span>
-    <span>If every pick wins</span><span class="num">${money(left + maxRet, true)}</span>`;
+    <span>Total wager</span><b>${money(st, true)}</b>
+    <span>Potential payout</span><b class="big">${money(pay, true)}</b>
+    <span>Not wagered (kept)</span><b class="${left < 0 ? "over" : ""}">${money(left, true)}</b>`;
   const p = problems();
   $("slipErr").textContent = p.join(" ");
   const dirty = F.savedSig !== sig(S.picks);
-  const canSave = F.on && me() && !p.length && !F.busy && !F.loading && dirty;
-  $("save").disabled = !canSave;
-  $("save").textContent = F.savedSig && !S.picks.length ? "Save (no bets)" : "Save my bets";
+  const canSave = F.on && me() && !p.length && !F.busy && !F.loading && dirty && (S.picks.length > 0 || F.savedSig != null);
+  const btn = $("save");
+  btn.disabled = !canSave;
+  btn.classList.toggle("done", !dirty && F.savedSig != null);
+  btn.textContent = F.busy ? "Placing…"
+    : !dirty && F.savedSig != null ? "✓ Bets placed"
+    : F.savedSig != null ? (S.picks.length ? `Update bets · ${money(st)}` : "Cancel all bets")
+    : S.picks.length ? `Place bets · ${money(st)}` : "Place bets";
   let msg = F.msg, err = F.msgErr;
-  if (!D.firebase && !msg) msg = "Saving opens soon; your picks are kept in this browser until then.";
-  else if (!msg && !me()) msg = "Pick your name above to save.";
-  else if (!msg && F.loading) msg = "Loading your saved bets…";
-  else if (!msg && F.on && me()) {
-    if (F.savedSig == null) msg = "Nothing saved yet for this team.";
-    else if (dirty) { msg = "You have unsaved changes."; err = true; }
-    else msg = `✓ Saved${F.savedAt ? " " + when(F.savedAt) : ""}. Locks ${when(LOCK)}.`;
+  if (!D.firebase && !msg) msg = "Betting opens soon; your picks are kept on this device until then.";
+  else if (!msg && F.loading) msg = "Loading your placed bets…";
+  else if (!msg && F.on && me() && F.savedSig != null && dirty) { msg = "Changes not placed yet."; err = true; }
+  else if (!msg && F.on && me() && F.savedSig == null && F.saved[me()]) {
+    msg = "You already placed bets on another device. To see them here, tap \"have a bet code?\" and enter the code from that device. Placing bets here instead replaces them."; err = true;
   }
   $("saveMsg").textContent = msg;
-  $("saveMsg").className = err ? "err" : "ok";
+  $("saveMsg").className = "msg" + (msg ? (err ? " err" : " ok") : "");
+  $("lockNote").textContent = `Locks ${when(LOCK)}`;
+  const tk = $("ticket");
+  tk.hidden = !(F.savedSig != null && !dirty);
+  if (!tk.hidden) tk.innerHTML = `${S.picks.length} bet${S.picks.length === 1 ? "" : "s"} placed${F.savedAt ? " " + esc(when(F.savedAt)) : ""}. You can still change them until ${esc(when(LOCK))}.
+    <div style="margin-top:7px">Your bet code: <b style="font-size:0.85rem">${esc(showCode(getCode(me())))}</b></div>
+    Keep it to see or change these bets on another device. It's also what keeps them private.`;
+  // mobile bar
+  $("barCount").textContent = S.picks.length;
+  $("barAmt").textContent = S.picks.length ? money(st) : "";
+  $("slipBar").classList.toggle("empty0", !S.picks.length && F.savedSig == null);
 }
 
 // ---------- leaderboard
@@ -390,14 +684,14 @@ function renderTotals() {
 // a bad bet is voided (stake returned), and a slip staking more than the bankroll is voided whole.
 function scoreSlip(team, slip) {
   const lines = [];
-  let staked = 0;
+  let total = 0;
   for (const b of (slip && slip.bets) || []) {
     const m = markets[b.m], o = optOf(b.m, b.o);
     const ok = m && o && o.odds === b.odds && Number.isInteger(b.stake) && b.stake >= B.minStake && !blocked(m, o, team);
     lines.push({...b, void: !ok});
-    if (ok) staked += b.stake;
+    if (ok) total += b.stake;
   }
-  if (staked > B.bankroll) { lines.forEach(l => l.void = true); staked = 0; }
+  if (total > B.bankroll) { lines.forEach(l => l.void = true); total = 0; }
   let cash = 0, pendingMax = 0, pending = 0;
   for (const l of lines) {
     if (l.void) continue;
@@ -407,104 +701,132 @@ function scoreSlip(team, slip) {
     if (share == null) { pending += l.stake; pendingMax += pay; }
     else { l.ret = pay * share; cash += l.ret; }
   }
-  return {lines, staked, pending, bank: B.bankroll - staked + cash, maxBank: B.bankroll - staked + cash + pendingMax};
+  return {lines, staked: total, pending, bank: B.bankroll - total + cash, maxBank: B.bankroll - total + cash + pendingMax};
 }
 
 const openRows = {};
 function renderBoard() {
-  const tbl = $("board");
+  const el = $("board");
   if (!locked()) {
-    $("boardTitle").textContent = "Leaderboard";
-    $("boardSub").textContent = `Everyone sits at ${money(B.bankroll)} until lock. Bets stay secret until then; after that every slip shows here and the standings move as results come in.`;
-    const status = t => F.saved[t.id] ? '<span class="tag good">bets saved</span>' : '<span class="tag">not yet</span>';
-    tbl.innerHTML = `<tr><th></th><th>Team</th><th class="r">Bankroll</th><th class="r">Status</th></tr>` +
-      B.teams.slice().sort((a, b) => a.name.localeCompare(b.name)).map(t =>
-        `<tr><td class="rank">–</td><td><b>${esc(t.name)}</b> <span class="mgr">${esc(t.manager)}</span></td>
-         <td class="r num">${money(B.bankroll, true)}</td><td class="r">${D.firebase ? status(t) : ""}</td></tr>`).join("");
+    $("boardSub").textContent = "Everyone starts even. Bets stay secret until lock.";
+    const list = B.teams.slice().sort((a, b) => (!!F.saved[b.id] - !!F.saved[a.id]) || a.name.localeCompare(b.name));
+    el.innerHTML = `<div class="lb pre h"><span></span><span>Team</span><span class="hide-s" style="text-align:right">Bankroll</span><span style="text-align:right">Status</span></div>` +
+      list.map(t => `<div class="lb pre"><span class="rk">–</span><div class="tm">${avatar(t.id)}<div><b>${esc(t.name)}${t.id === me() ? '<span class="you">YOU</span>' : ""}</b><span>${esc(t.manager)}</span></div></div>
+        <span class="n hide-s">${money(B.bankroll)}</span>
+        <span>${F.saved[t.id] ? '<span class="chip g">✓ Bets in</span>' : '<span class="chip">Not yet</span>'}</span></div>`).join("");
     return;
   }
   const slips = F.slips || D.slips || {};
   $("boardTitle").textContent = D.allSettled ? "Final standings" : "Leaderboard";
-  $("boardSub").textContent = D.allSettled
-    ? `Every bet is settled. Most Bryan Bucks wins ${B.prize}.`
-    : "Bankroll is held-back money plus every settled bet. Riding is what's still in play; best case is where they finish if all of it hits. Tap a row to see the slip.";
+  $("boardSub").textContent = D.allSettled ? `Most Bryan Bucks wins ${B.prize}` : "Tap a team to see their slip";
   const rows = B.teams.map(t => ({id: t.id, has: !!slips[t.id], ...scoreSlip(t.id, slips[t.id])}))
     .sort((a, b) => b.bank - a.bank || b.maxBank - a.maxBank);
-  const top = rows.length ? rows[0].bank : 0;
-  let html = `<tr><th></th><th>Team</th><th class="r">Bankroll</th><th class="r">Riding</th><th class="r">Best case</th></tr>`;
+  let html = `<div class="lb h"><span>#</span><span>Team</span><span style="text-align:right">Bankroll</span><span class="hide-s" style="text-align:right">Riding</span><span class="hide-s" style="text-align:right">Best case</span></div>`;
   let rank = 0, prev = null;
   rows.forEach((r, i) => {
     if (r.bank !== prev) rank = i + 1; prev = r.bank;
     const t = teams[r.id];
-    html += `<tr class="row${D.allSettled && r.bank === top ? " lead" : ""}" data-id="${r.id}"><td class="rank">${rank}</td>
-      <td><b>${esc(t.name)}</b> <span class="mgr">${esc(t.manager)}</span>${r.has ? "" : ' <span class="tag">no bets</span>'}</td>
-      <td class="r num"><b>${money(r.bank, true)}</b></td><td class="r num">${money(r.pending)}</td><td class="r num">${money(r.maxBank, true)}</td></tr>`;
+    html += `<div class="lb clk" data-id="${r.id}"><span class="rk m${rank}">${rank}</span>
+      <div class="tm">${avatar(t.id)}<div><b>${esc(t.name)}${t.id === me() ? '<span class="you">YOU</span>' : ""}</b><span>${esc(t.manager)}${r.has ? "" : " · no bets"}</span></div></div>
+      <span class="n g">${money(r.bank, true)}</span><span class="n d hide-s">${money(r.pending)}</span><span class="n d hide-s">${money(r.maxBank, true)}</span></div>`;
     if (openRows[r.id]) {
       const body = r.lines.length ? r.lines.map(l => {
         const m = markets[l.m], o = optOf(l.m, l.o);
-        const st = l.void ? '<span class="tag">void, refunded</span>' : l.share == null ? '<span class="tag">pending</span>'
-          : l.share > 0 ? `<span class="tag good">won ${money(l.ret, true)}</span>` : '<span class="tag bad">lost</span>';
-        return `<div class="bl"><span>${money(l.stake)} on <b>${esc(o ? o.label : l.o)}</b> ${odds(l.odds)} <span class="bm">· ${esc(m ? m.title : l.m)}</span></span>${st}</div>`;
+        const st = l.void ? '<span class="chip">Void · refunded</span>' : l.share == null ? '<span class="chip">Open</span>'
+          : l.share > 0 ? `<span class="chip g">Won ${money(l.ret, true)}</span>` : '<span class="chip r">Lost</span>';
+        return `<div class="bl"><span>${money(l.stake)} · <b>${esc(o ? o.label : l.o)}</b> ${odds(l.odds)} <span class="bm">${esc(m ? m.title : l.m)}</span></span>${st}</div>`;
       }).join("") : `<div class="bl bm">No bets: holding the full ${money(B.bankroll)}.</div>`;
-      html += `<tr class="detail"><td></td><td colspan="4">${body}</td></tr>`;
+      html += `<div class="det">${body}</div>`;
     }
   });
-  tbl.innerHTML = html;
-  tbl.querySelectorAll("tr.row").forEach(tr => tr.addEventListener("click", () => { openRows[tr.dataset.id] = !openRows[tr.dataset.id]; renderBoard(); }));
+  el.innerHTML = html;
+  el.querySelectorAll(".lb.clk").forEach(r => r.addEventListener("click", () => { openRows[r.dataset.id] = !openRows[r.dataset.id]; renderBoard(); }));
 }
 
-// ---------- header
+// ---------- header, ticker, clock
 function renderHeader() {
-  const lockStr = LOCK.toLocaleString(undefined, {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"});
-  $("lede").innerHTML = `Every manager, eliminated or not, gets <b>${money(B.bankroll)} Bryan Bucks</b> to bet on the playoffs at the fixed odds below. ${locked() ? `Bets locked at ${esc(B.lockNote)} (${esc(lockStr)}); every slip is below and the standings update as games finish.` : `Pick your name and save your bets before ${esc(B.lockNote)} (${esc(lockStr)}); then they're locked for good.`} Whoever has the most Bryan Bucks after week ${B.weeks["3"]} wins <b>${esc(B.prize)}</b>, on top of the regular prizes.`;
+  $("heroH").innerHTML = locked() ? `The book is <em>closed</em>.<br>Sweat it out.` : `<em>${money(B.bankroll)}</em> on the house.<br>Turn it into ${esc(B.prize)} cash.`;
+  $("heroPill").textContent = locked() ? "BETS LOCKED" : "PLAYOFF SPECIAL";
+  $("lede").innerHTML = locked()
+    ? `Every slip is locked in. Results settle as the playoffs play out; most Bryan Bucks after week ${W3} takes the ${esc(B.prize)}.`
+    : `Every manager, eliminated or not, gets ${money(B.bankroll)} Bryan Bucks to bet on the playoffs at fixed odds. Bets lock at week ${W1} kickoff, ${esc(lockStr)}.`;
   $("sBank").textContent = money(B.bankroll);
   $("sPrize").textContent = B.prize;
-  tick();
   const rules = [
-    `Everyone starts with ${money(B.bankroll)}. Bet any whole-dollar amount (at least ${money(B.minStake)}) on as many picks as you like, as long as the total is ${money(B.bankroll)} or less. Money you don't bet is kept as is.`,
-    "Straight bets only: no parlays. A winning bet pays back your stake times the odds; a losing bet loses its stake.",
-    `Pick your name and save. You can change and re-save as often as you like until ${esc(lockStr)}. At that moment the server stops accepting changes from anyone, Bryan included. Honor system: only bet as yourself.`,
-    "No betting against yourself: if your team is in a team market (title, consolation, a matchup), you can only back your own team there. You can still bet on anything you're not in, including the highest-score market.",
-    "Play your real lineup. Benching players to win a bet voids all your bets.",
-    "Ties split the payout (dead heat). Results come from Sleeper; stat corrections after a market is settled don't change it.",
-    `Most Bryan Bucks after week ${B.weeks["3"]} wins ${esc(B.prize)}. A tie splits it.`,
+    `Everyone starts with ${money(B.bankroll)}. Bet any whole-dollar amount (at least ${money(B.minStake)}) on as many picks as you like, up to ${money(B.bankroll)} total. Money you don't bet is kept.`,
+    "Straight bets only, no parlays. A winner pays your wager times the odds; a loser loses its wager.",
+    `Change and re-place your bets as often as you like until ${esc(lockStr)}. Then the server stops taking changes from anyone, Bryan included. Honor system: only bet as yourself.`,
+    "No bet can pay you for scoring less. If your team is in a team market (title, consolation, a matchup), you can only back your own team there. Nobody can bet the Under on the playoffs' top score, since every team's score counts toward it, and teams still alive for the title can't bet the Under on the title-game total. The highest-score market is open to everyone: back any team.",
+    "Set a real lineup every week: every starting slot filled, and no starter who was already ruled out (Out, IR, or on a bye) before his game kicked off. Breaking this voids all your bets.",
+    "Your bets are saved under a private bet code (shown on your slip after you place them), so other players can't look them up before lock. Use the code to see or change your bets on another device. If you place bets from a second device without it, the newest bets you placed are the ones that count.",
+    "Ties split the payout (dead heat). Results come from Sleeper; stat corrections after a market settles don't change it.",
+    `Most Bryan Bucks after week ${W3} wins ${esc(B.prize)}. A tie splits it.`,
   ];
   $("rules").innerHTML = rules.map(r => `<li>${r}</li>`).join("");
   $("howSet").textContent = `The odds come from ${B.sims.toLocaleString()} simulated playoffs, run on the real Sleeper brackets and projections when the book opened (${new Date(B.set).toLocaleDateString(undefined, {month: "short", day: "numeric"})}).`;
   $("foot").textContent = `Results updated ${new Date(D.built).toLocaleString()}. Fake money, real bragging rights.`;
 }
 
+function renderTicker() {
+  const champ = markets.champ, consol = markets.consol;
+  const fav = champ.options.reduce((a, b) => (a.fair > b.fair ? a : b));
+  const long = [...champ.options, ...consol.options].reduce((a, b) => (a.odds > b.odds ? a : b));
+  const games = B.markets.filter(m => m.kind === "h2h").map(m => {
+    const [a, b] = m.options; return `<span><b>${esc(a.label)}</b> ${odds(a.odds)} <span>vs</span> <b>${esc(b.label)}</b> ${odds(b.odds)}</span>`;
+  });
+  const n = locked() ? Object.keys(F.slips || D.slips || {}).length : Object.keys(F.saved).length;
+  const items = [
+    locked() ? `<span class="live">● BOOK CLOSED</span>` : `<span class="live">● LIVE</span> <span>Book locks <b>${esc(lockStr)}</b></span>`,
+    `<span>Title favorite</span> <b>${esc(fav.label)}</b> <span class="g">${odds(fav.odds)}</span>`,
+    ...games,
+    `<span>Longest shot</span> <b>${esc(long.label)}</b> <span class="g">${odds(long.odds)}</span>`,
+    `<span>Slips in</span> <b>${n}/${B.teams.length}</b>`,
+    `<span>Grand prize</span> <b style="color:var(--gold)">${esc(B.prize)} cash</b>`,
+  ];
+  const row = items.map(i => `<span>${i}</span>`).join("");
+  $("ticker").innerHTML = row + row;  // doubled for a seamless loop
+}
+
 function renderCount() {
   if (locked()) {
-    const n = Object.keys(F.slips || D.slips || {}).length;
-    $("sSlipsK").textContent = "Slips locked"; $("sSlips").textContent = `${n} / ${B.teams.length}`; $("sSlipsS").textContent = "book closed";
-  } else if (D.firebase) {
-    $("sSlips").textContent = `${Object.keys(F.saved).length} / ${B.teams.length}`;
-    $("sSlipsS").textContent = "teams with bets saved";
-  } else { $("sSlips").textContent = `0 / ${B.teams.length}`; $("sSlipsS").textContent = "saving opens soon"; }
+    $("sSlipsK").textContent = "Slips locked";
+    $("sSlips").textContent = `${Object.keys(F.slips || D.slips || {}).length}/${B.teams.length}`;
+    $("sSlipsS").textContent = "book closed";
+  } else {
+    $("sSlipsK").textContent = "Slips in";
+    $("sSlips").textContent = `${Object.keys(F.saved).length}/${B.teams.length}`;
+    $("sSlipsS").textContent = "managers with bets placed";
+  }
 }
 
 let wasLocked = locked();
 function tick() {
   const ms = LOCK.getTime() - Date.now();
   if (ms <= 0) {
-    $("sLockK").textContent = "Bets"; $("sLock").textContent = "Locked";
-    $("sLockS").textContent = LOCK.toLocaleString(undefined, {weekday: "short", hour: "numeric", minute: "2-digit"});
-    if (!wasLocked) { wasLocked = true; if (F.api) F.api.loadAllSlips(); renderAll(); }
+    $("clock").innerHTML = `<span class="chip r" style="font-size:0.7rem;padding:6px 10px">Locked ${esc(lockStr)}</span>`;
+    if (!wasLocked) { wasLocked = true; if (F.api) F.api.loadAllSlips(); renderHeader(); renderAll(); }
     return;
   }
-  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
-  $("sLock").textContent = d ? `${d}d ${h}h ${m}m` : `${h}h ${m}m`;
-  $("sLockS").textContent = LOCK.toLocaleString(undefined, {weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short"});
+  const s = Math.floor(ms / 1000);
+  const u = [[Math.floor(s / 86400), "DAYS"], [Math.floor(s / 3600) % 24, "HRS"], [Math.floor(s / 60) % 60, "MIN"], [s % 60, "SEC"]];
+  $("clock").innerHTML = u.map(([v, k]) => `<div class="u"><b>${String(v).padStart(2, "0")}</b><small>${k}</small></div>`).join("") + `<span class="lbl">until the book locks</span>`;
 }
 
-function renderAll() { renderMarkets(); renderSlip(); renderBoard(); renderCount(); }
+function renderAll() { renderGate(); renderUser(); renderMarkets(); renderSlip(); renderBoard(); renderCount(); renderTicker(); }
 
 $("save").addEventListener("click", () => F.api && F.api.save());
 $("clear").addEventListener("click", () => { S.picks = []; saveLocal(); renderAll(); });
+$("userChip").addEventListener("click", () => pickTeam(0));
+$("slipBar").addEventListener("click", () => $("slipCol").classList.add("open"));
+$("slipClose").addEventListener("click", () => $("slipCol").classList.remove("open"));
+// Keep the tab bar tucked right under the header, whatever height the header wraps to.
+const setTop = () => document.documentElement.style.setProperty("--toph", document.querySelector(".top").offsetHeight + "px");
+setTop(); addEventListener("resize", setTop);
 renderHeader();
+renderTabs();
 renderAll();
-setInterval(tick, 15000);
+tick();
+setInterval(tick, 1000);
 
 // ---------- Firebase (just the database: no accounts)
 // firestore.rules is what enforces the lock; this is only the front end for it.
@@ -515,49 +837,79 @@ async function startFirebase() {
   const fail = (e, what) => { console.error(e); F.busy = false; F.msg = `${what} didn't work: ${e.code || e.message}`; F.msgErr = true; renderAll(); };
 
   F.api = {
+    // Firestore retries quietly when it can't connect; give up after 15 s.
+    fetchSlip(team, code) {
+      return Promise.race([FS.getDoc(FS.doc(db, "slips", slipId(team, code))),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("timed out")), 15000))]);
+    },
+    useSlip(snap) {
+      const d = snap.data();
+      S.picks = (d.bets || []).filter(b => optOf(b.m, b.o)).map(b => ({m: b.m, o: b.o, stake: b.stake}));
+      F.savedSig = sig(S.picks); F.savedAt = d.at && d.at.toDate ? d.at.toDate() : null;
+      saveLocal();
+    },
     async loadSlip(team) {
+      const code = getCode(team);
+      if (!code) { F.loading = false; renderAll(); return; }   // never placed bets on this device
       F.loading = true; renderAll();
       try {
-        // Firestore retries quietly when it can't connect; give up after 15 s but keep saving blocked,
-        // so a slip that never loaded can't overwrite the one already saved.
-        const snap = await Promise.race([FS.getDoc(FS.doc(db, "slips", String(team))),
-          new Promise((_, rej) => setTimeout(() => rej(new Error("timed out")), 15000))]);
+        // On failure saving stays blocked, so a slip that never loaded can't overwrite the one already placed.
+        const snap = await F.api.fetchSlip(team, code);
         if (team !== F.team) return;
         F.loading = false;
-        if (snap.exists()) {
-          const d = snap.data();
-          S.picks = (d.bets || []).filter(b => optOf(b.m, b.o)).map(b => ({m: b.m, o: b.o, stake: b.stake}));
-          F.savedSig = sig(S.picks); F.savedAt = d.at && d.at.toDate ? d.at.toDate() : null;
-          saveLocal();
-        }
+        if (snap.exists()) F.api.useSlip(snap);
         renderAll();
       } catch (e) {
-        console.error(e); F.msg = "Couldn't load your saved bets (connection problem). Reload the page to try again."; F.msgErr = true; renderAll();
+        console.error(e); F.msg = "Couldn't load your placed bets (connection problem). Reload the page to try again."; F.msgErr = true; renderAll();
       }
+    },
+    async loadCode(code) {
+      const team = me();
+      if (!team) return;
+      if (!/^[A-Z2-9]{12}$/.test(code)) { F.msg = "A bet code is 12 letters and numbers, like ABCD-EFGH-JKMN."; F.msgErr = true; renderAll(); return; }
+      F.msg = "Looking up that code…"; F.msgErr = false; renderAll();
+      try {
+        const snap = await F.api.fetchSlip(team, code);
+        if (team !== F.team) return;
+        if (!snap.exists()) { F.msg = `No bets for ${teams[team].manager || teams[team].name} under that code.`; F.msgErr = true; renderAll(); return; }
+        setCode(team, code); F.api.useSlip(snap);
+        F.loading = false; F.codeOpen = false; F.msg = ""; renderAll();
+        toast("<b>✓ Bets loaded</b> from your code");
+      } catch (e) { fail(e, "Looking up the code"); }
     },
     async save() {
       if (problems().length || !me()) return;
-      F.busy = true; F.msg = "Saving…"; F.msgErr = false; renderAll();
+      F.busy = true; F.msg = ""; F.msgErr = false; renderAll();
       try {
         const bets = S.picks.map(p => ({m: p.m, o: p.o, stake: +p.stake, odds: optOf(p.m, p.o).odds}));
+        let code = getCode(me());
+        if (!code) { code = newCode(); setCode(me(), code); }
         const b = FS.writeBatch(db);
-        b.set(FS.doc(db, "slips", String(me())), {bets, at: FS.serverTimestamp()});
+        b.set(FS.doc(db, "slips", slipId(me(), code)), {bets, at: FS.serverTimestamp()});
         b.set(FS.doc(db, "saved", String(me())), {at: FS.serverTimestamp()});
         const slow = setTimeout(() => {
-          F.busy = false; F.msg = "Still not saved: check your connection and try again. It's only saved once this says ✓ Saved.";
+          F.busy = false; F.msg = "Still not placed: check your connection and try again. It's only placed once the button says ✓ Bets placed.";
           F.msgErr = true; renderAll();
         }, 15000);
         const mine = sig(S.picks);
         await b.commit();
         clearTimeout(slow);
         F.savedSig = mine; F.savedAt = new Date(); F.busy = false; F.msg = ""; renderAll();
-      } catch (e) { fail(e, locked() ? "Saving (bets are locked)" : "Saving"); }
+        toast(`<b>✓ Bets placed.</b> Good luck!`);
+      } catch (e) { fail(e, locked() ? "Placing bets (the book is locked)" : "Placing bets"); }
     },
     async loadAllSlips() {
       try {
         const qs = await FS.getDocs(FS.collection(db, "slips"));
+        // A team can have more than one slip (bets placed from two devices without the code): the newest counts.
         F.slips = {};
-        qs.forEach(d => { F.slips[d.id] = {bets: d.data().bets || []}; });
+        const newest = {};
+        qs.forEach(d => {
+          const m = /^(\d+)_[A-Z2-9]{12}$/.exec(d.id);
+          if (!m) return;
+          const x = d.data(), at = x.at && x.at.toMillis ? x.at.toMillis() : 0;
+          if (newest[m[1]] == null || at > newest[m[1]]) { newest[m[1]] = at; F.slips[m[1]] = {bets: x.bets || []}; }
+        });
         renderAll();
       } catch (e) { console.warn("Couldn't read slips live; using the last published copy.", e); }
     },
@@ -575,7 +927,7 @@ async function startFirebase() {
   else if (F.team) await F.api.loadSlip(F.team);
   renderAll();
 }
-if (D.firebase) startFirebase().catch(e => { console.error(e); F.msg = `Couldn't connect to save bets (${e.message}). Try reloading.`; F.msgErr = true; renderAll(); });
+if (D.firebase) startFirebase().catch(e => { console.error(e); F.msg = `Couldn't connect (${e.message}). Try reloading.`; F.msgErr = true; renderAll(); });
 </script>
 </body>
 </html>

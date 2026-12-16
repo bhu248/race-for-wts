@@ -439,17 +439,43 @@ def _fs_value(v):
     return None
 
 
+SLIP_ID = re.compile(r"^(\d+)_[A-Z2-9]{12}$")
+
+
+def _ts(at):
+    """Firestore timestamp string -> datetime (fraction digits vary), for picking a team's newest slip."""
+    if not at:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    m = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d+))?Z$", at)
+    if not m:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    base = datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+    return base.replace(microsecond=int((m.group(2) or "0")[:6].ljust(6, "0")))
+
+
 def fetch_slips(cfg):
-    """Every saved slip, read anonymously through Firestore's REST API. The rules only allow this after lock."""
+    """Every team's slip, read anonymously through Firestore's REST API (the rules only allow this after lock).
+
+    Slips are saved as slips/{teamId}_{secret code}, so nobody can look one up before lock. A manager who bets
+    from a second device without their code makes a second slip; the newest one for a team is the one that counts.
+    Returns {teamId: {at, bets}}.
+    """
     url = (f"https://firestore.googleapis.com/v1/projects/{cfg['projectId']}/databases/(default)/documents/slips"
            f"?pageSize=300&key={cfg['apiKey']}")
-    docs = common._get(url).get("documents", [])
-    out = {}
-    for d in docs:
-        rid = d["name"].rsplit("/", 1)[1]
-        fields = {k: _fs_value(v) for k, v in d.get("fields", {}).items()}
-        out[rid] = {"at": fields.get("at"), "bets": fields.get("bets") or []}
-    return out
+    out, page = {}, None
+    while True:
+        res = common._get(url + (f"&pageToken={page}" if page else ""))
+        for d in res.get("documents", []):
+            m = SLIP_ID.match(d["name"].rsplit("/", 1)[1])
+            if not m:
+                continue  # old-style test slips from before codes existed
+            fields = {k: _fs_value(v) for k, v in d.get("fields", {}).items()}
+            team, at = m.group(1), fields.get("at")
+            if team not in out or _ts(at) > _ts(out[team]["at"]):
+                out[team] = {"at": at, "bets": fields.get("bets") or []}
+        page = res.get("nextPageToken")
+        if not page:
+            return out
 
 
 def cmd_rules(args):
@@ -473,13 +499,16 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function beforeLock() { return request.time < timestamp.value(__LOCK_MS__); }
     function isTeam(rid) { return rid in [__TEAM_IDS__]; }
+    // A slip's id is "{teamId}_{12-character secret code}". Only the device that made the code
+    // (or someone it's shared with) knows it, and listing is closed until lock, so slips stay private.
+    function isSlip(rid) { return rid.matches('[0-9]+_[A-Z2-9]{12}') && isTeam(rid.split('_')[0]); }
 
-    // slips/{teamId}: the bets. A team's own slip can be loaded any time; the whole list
+    // slips/{teamId}_{code}: the bets. Loadable only by its exact id; the whole list
     // (everyone's bets) opens up only at lock. No writes at all from lock on.
     match /slips/{rid} {
-      allow get: if true;
+      allow get: if isSlip(rid);
       allow list: if !beforeLock();
-      allow create, update: if beforeLock() && isTeam(rid)
+      allow create, update: if beforeLock() && isSlip(rid)
         && request.resource.data.keys().hasOnly(['bets', 'at'])
         && request.resource.data.bets is list && request.resource.data.bets.size() <= 60
         && request.resource.data.at == request.time;
@@ -616,6 +645,23 @@ def settle(book):
     return results
 
 
+def team_avatars():
+    """roster id -> the manager's Sleeper avatar URL (public CDN), for the page. Empty if Sleeper is unreachable."""
+    try:
+        users = {u["user_id"]: u for u in common.get_users(LEAGUE_ID)}
+        out = {}
+        for r in common.get_rosters(LEAGUE_ID):
+            u = users.get(r.get("owner_id")) or {}
+            url = (u.get("metadata") or {}).get("avatar") or (
+                f"https://sleepercdn.com/avatars/thumbs/{u['avatar']}" if u.get("avatar") else None)
+            if url and url.startswith("https://sleepercdn.com/"):
+                out[str(r["roster_id"])] = url
+        return out
+    except Exception as e:
+        print(f"Couldn't fetch avatars ({e}); the page falls back to initials.")
+        return {}
+
+
 def cmd_build(args):
     book, archived = load_book()
     cfg = load_firebase()
@@ -636,6 +682,7 @@ def cmd_build(args):
 
     data = {
         "book": book,
+        "avatars": team_avatars(),
         "firebase": cfg,
         "locked": locked,
         "results": results,
