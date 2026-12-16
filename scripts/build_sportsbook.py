@@ -597,12 +597,15 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // saved/{teamId}: when each team last saved, so the leaderboard can show who's in before lock.
+    // saved/{teamId}: when each team last saved and how many bets that slip has (n), so the leaderboard
+    // can show who has bets in before lock without revealing them. n = 0 means they cancelled everything.
     match /saved/{rid} {
       allow read: if true;
       allow create, update: if beforeLock() && isTeam(rid)
-        && request.resource.data.keys().hasOnly(['at'])
-        && request.resource.data.at == request.time;
+        && request.resource.data.keys().hasOnly(['at', 'n'])
+        && request.resource.data.at == request.time
+        && (!('n' in request.resource.data)
+            || (request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 60));
       allow delete: if false;
     }
   }
