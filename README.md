@@ -157,3 +157,39 @@ selftest.py            offline sanity check, safe to run anytime
 data/                  one .jsonl file per week (created automatically)
 docs/                  the published pages (served by GitHub Pages)
 ```
+
+## Bryan Bucks Sportsbook (playoffs side game)
+
+`docs/sportsbook.html`: every manager gets $1,000 in fake money to bet on the
+playoffs at fixed odds; most money after week 17 wins $20. Managers pick their
+name (no accounts: honor system, the link only goes to the league) and save
+their bets to Firebase Firestore. Firestore's security rules
+(`firestore.rules`, enforced on Google's servers) refuse every write after
+lock, so bets can't change once the playoffs start, and only open up the full
+list of slips at lock. The Firebase web config in
+`data/sportsbook/firebase.json` is public by design. No secrets.
+
+```
+python scripts/build_sportsbook.py odds    # once, before lock; refuses to overwrite fixed odds
+python scripts/build_sportsbook.py rules   # writes firestore.rules (lock time baked in) for the console
+python scripts/build_sportsbook.py         # settle what's final and rebuild the page
+```
+
+The scoreboard workflow also runs the last command on every poll, so results
+settle during game windows on their own. After lock the build also copies
+every slip into `data/sportsbook/bets.json`, so the record lives in the repo
+too. The page re-checks every saved bet against the book, voiding (and
+refunding) any bet with the wrong odds or against the bettor's own team, and
+any slip staking more than the bankroll.
+
+### One-time Firebase setup
+
+1. console.firebase.google.com → Add project (Analytics off).
+2. Build → Firestore Database → Create database (production mode).
+3. Firestore → Rules → paste `firestore.rules` → Publish.
+4. Project settings → Your apps → Web (`</>`) → register, then put the
+   `firebaseConfig` values (`apiKey`, `authDomain`, `projectId`, `appId`) in
+   `data/sportsbook/firebase.json` and rebuild.
+
+No sign-in providers to set up. To fix a slip someone saved under the wrong
+name before lock, delete `slips/<teamId>` and `saved/<teamId>` in the console.

@@ -1,0 +1,850 @@
+{
+ "season": "2026",
+ "lock": "2026-12-18T01:15:00Z",
+ "lockNote": "San Francisco 49ers at Los Angeles Chargers, week 15 kickoff",
+ "bankroll": 1000,
+ "minStake": 5,
+ "prize": "$20",
+ "weeks": {
+  "1": 15,
+  "2": 16,
+  "3": 17
+ },
+ "sims": 40000,
+ "seed": 20261215,
+ "set": "2026-12-16T00:39:46Z",
+ "teams": [
+  {
+   "id": 1,
+   "name": "Pharaoh Joe",
+   "manager": "Bluefootedtoby",
+   "rec": "10-4",
+   "mu": [
+    109.3,
+    110.3,
+    110.2
+   ]
+  },
+  {
+   "id": 2,
+   "name": "vnkn",
+   "manager": "vnkn",
+   "rec": "10-4",
+   "mu": [
+    127.9,
+    121.7,
+    120.3
+   ]
+  },
+  {
+   "id": 3,
+   "name": "bigBurger221",
+   "manager": "bigBurger221",
+   "rec": "5-9",
+   "mu": [
+    105.5,
+    103.6,
+    103.8
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Claude Antonelli",
+   "manager": "caiismyname",
+   "rec": "4-10",
+   "mu": [
+    103.0,
+    100.2,
+    95.9
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Moik",
+   "manager": "Coolmark",
+   "rec": "4-10",
+   "mu": [
+    95.8,
+    97.1,
+    97.6
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Hakuna Matata",
+   "manager": "EATTHEPAIN",
+   "rec": "6-8",
+   "mu": [
+    103.2,
+    105.2,
+    110.3
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Chaffers Eats Ass",
+   "manager": "Sean17977",
+   "rec": "5-9",
+   "mu": [
+    96.0,
+    97.9,
+    97.4
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Volkswagen Jettas",
+   "manager": "bhu248",
+   "rec": "6-8",
+   "mu": [
+    118.0,
+    110.4,
+    110.6
+   ]
+  },
+  {
+   "id": 9,
+   "name": "BigWangs",
+   "manager": "awang1324",
+   "rec": "11-3",
+   "mu": [
+    105.9,
+    111.4,
+    115.9
+   ]
+  },
+  {
+   "id": 10,
+   "name": "lynnbear",
+   "manager": "lynnbear",
+   "rec": "7-7",
+   "mu": [
+    101.5,
+    109.5,
+    106.8
+   ]
+  },
+  {
+   "id": 11,
+   "name": "SgtGigglesIV",
+   "manager": "SgtGigglesIV",
+   "rec": "9-5",
+   "mu": [
+    113.4,
+    113.3,
+    108.0
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Team Mehta",
+   "manager": "sm123456",
+   "rec": "4-10",
+   "mu": [
+    91.9,
+    87.3,
+    98.0
+   ]
+  },
+  {
+   "id": 13,
+   "name": "williamaz",
+   "manager": "willyaz",
+   "rec": "5-9",
+   "mu": [
+    105.0,
+    106.0,
+    109.5
+   ]
+  },
+  {
+   "id": 14,
+   "name": "Anon Akron Billionaire",
+   "manager": "aliu98",
+   "rec": "12-2",
+   "mu": [
+    127.2,
+    131.7,
+    131.3
+   ]
+  }
+ ],
+ "markets": [
+  {
+   "id": "champ",
+   "title": "League champion",
+   "desc": "Wins the week 17 title game.",
+   "kind": "team",
+   "options": [
+    {
+     "id": "14",
+     "label": "Anon Akron Billionaire",
+     "team": 14,
+     "odds": -125,
+     "fair": 0.4948
+    },
+    {
+     "id": "2",
+     "label": "vnkn",
+     "team": 2,
+     "odds": 300,
+     "fair": 0.2222
+    },
+    {
+     "id": "9",
+     "label": "BigWangs",
+     "team": 9,
+     "odds": 490,
+     "fair": 0.1518
+    },
+    {
+     "id": "11",
+     "label": "SgtGigglesIV",
+     "team": 11,
+     "odds": 1450,
+     "fair": 0.058
+    },
+    {
+     "id": "1",
+     "label": "Pharaoh Joe",
+     "team": 1,
+     "odds": 1850,
+     "fair": 0.046
+    },
+    {
+     "id": "10",
+     "label": "lynnbear",
+     "team": 10,
+     "odds": 3200,
+     "fair": 0.0272
+    }
+   ],
+   "settle": {
+    "type": "bracket",
+    "bracket": "W",
+    "m": 6
+   }
+  },
+  {
+   "id": "consol",
+   "title": "Consolation bracket winner",
+   "desc": "Wins the consolation bracket's final (Sleeper's losers bracket, 1st place game, week 17).",
+   "kind": "team",
+   "options": [
+    {
+     "id": "8",
+     "label": "Volkswagen Jettas",
+     "team": 8,
+     "odds": 210,
+     "fair": 0.2869
+    },
+    {
+     "id": "13",
+     "label": "williamaz",
+     "team": 13,
+     "odds": 400,
+     "fair": 0.1794
+    },
+    {
+     "id": "6",
+     "label": "Hakuna Matata",
+     "team": 6,
+     "odds": 500,
+     "fair": 0.1484
+    },
+    {
+     "id": "3",
+     "label": "bigBurger221",
+     "team": 3,
+     "odds": 525,
+     "fair": 0.1455
+    },
+    {
+     "id": "4",
+     "label": "Claude Antonelli",
+     "team": 4,
+     "odds": 925,
+     "fair": 0.0868
+    },
+    {
+     "id": "7",
+     "label": "Chaffers Eats Ass",
+     "team": 7,
+     "odds": 1300,
+     "fair": 0.0649
+    },
+    {
+     "id": "5",
+     "label": "Moik",
+     "team": 5,
+     "odds": 1400,
+     "fair": 0.0599
+    },
+    {
+     "id": "12",
+     "label": "Team Mehta",
+     "team": 12,
+     "odds": 3100,
+     "fair": 0.0281
+    }
+   ],
+   "settle": {
+    "type": "bracket",
+    "bracket": "L",
+    "m": 9
+   }
+  },
+  {
+   "id": "wk15_W1",
+   "title": "Week 15: Pharaoh Joe vs SgtGigglesIV",
+   "desc": "Playoff round 1. Moneyline: pick the winner.",
+   "kind": "h2h",
+   "options": [
+    {
+     "id": "1",
+     "label": "Pharaoh Joe",
+     "team": 1,
+     "odds": 110,
+     "fair": 0.4498
+    },
+    {
+     "id": "11",
+     "label": "SgtGigglesIV",
+     "team": 11,
+     "odds": -135,
+     "fair": 0.5502
+    }
+   ],
+   "settle": {
+    "type": "bracket",
+    "bracket": "W",
+    "m": 1
+   }
+  },
+  {
+   "id": "wk15_W2",
+   "title": "Week 15: lynnbear vs vnkn",
+   "desc": "Playoff round 1. Moneyline: pick the winner.",
+   "kind": "h2h",
+   "options": [
+    {
+     "id": "10",
+     "label": "lynnbear",
+     "team": 10,
+     "odds": 380,
+     "fair": 0.198
+    },
+    {
+     "id": "2",
+     "label": "vnkn",
+     "team": 2,
+     "odds": -535,
+     "fair": 0.802
+    }
+   ],
+   "settle": {
+    "type": "bracket",
+    "bracket": "W",
+    "m": 2
+   }
+  },
+  {
+   "id": "wk15_L1",
+   "title": "Week 15: Team Mehta vs Volkswagen Jettas",
+   "desc": "Consolation round 1. Moneyline: pick the winner.",
+   "kind": "h2h",
+   "options": [
+    {
+     "id": "12",
+     "label": "Team Mehta",
+     "team": 12,
+     "odds": 370,
+     "fair": 0.2009
+    },
+    {
+     "id": "8",
+     "label": "Volkswagen Jettas",
+     "team": 8,
+     "odds": -520,
+     "fair": 0.7991
+    }
+   ],
+   "settle": {
+    "type": "bracket",
+    "bracket": "L",
+    "m": 1
+   }
+  },
+  {
+   "id": "wk15_L2",
+   "title": "Week 15: Chaffers Eats Ass vs williamaz",
+   "desc": "Consolation round 1. Moneyline: pick the winner.",
+   "kind": "h2h",
+   "options": [
+    {
+     "id": "7",
+     "label": "Chaffers Eats Ass",
+     "team": 7,
+     "odds": 150,
+     "fair": 0.3841
+    },
+    {
+     "id": "13",
+     "label": "williamaz",
+     "team": 13,
+     "odds": -185,
+     "fair": 0.6159
+    }
+   ],
+   "settle": {
+    "type": "bracket",
+    "bracket": "L",
+    "m": 2
+   }
+  },
+  {
+   "id": "wk15_L3",
+   "title": "Week 15: Moik vs bigBurger221",
+   "desc": "Consolation round 1. Moneyline: pick the winner.",
+   "kind": "h2h",
+   "options": [
+    {
+     "id": "5",
+     "label": "Moik",
+     "team": 5,
+     "odds": 155,
+     "fair": 0.3763
+    },
+    {
+     "id": "3",
+     "label": "bigBurger221",
+     "team": 3,
+     "odds": -190,
+     "fair": 0.6237
+    }
+   ],
+   "settle": {
+    "type": "bracket",
+    "bracket": "L",
+    "m": 3
+   }
+  },
+  {
+   "id": "wk15_L4",
+   "title": "Week 15: Claude Antonelli vs Hakuna Matata",
+   "desc": "Consolation round 1. Moneyline: pick the winner.",
+   "kind": "h2h",
+   "options": [
+    {
+     "id": "4",
+     "label": "Claude Antonelli",
+     "team": 4,
+     "odds": -110,
+     "fair": 0.4972
+    },
+    {
+     "id": "6",
+     "label": "Hakuna Matata",
+     "team": 6,
+     "odds": -110,
+     "fair": 0.5028
+    }
+   ],
+   "settle": {
+    "type": "bracket",
+    "bracket": "L",
+    "m": 4
+   }
+  },
+  {
+   "id": "high",
+   "title": "Highest single-game score of the playoffs",
+   "desc": "Top score posted in any winners- or consolation-bracket game, weeks 15-17. Bye weeks and weeks a team has no bracket game don't count. Ties split the payout.",
+   "kind": "team",
+   "options": [
+    {
+     "id": "14",
+     "label": "Anon Akron Billionaire",
+     "team": 14,
+     "odds": 220,
+     "fair": 0.2803
+    },
+    {
+     "id": "2",
+     "label": "vnkn",
+     "team": 2,
+     "odds": 310,
+     "fair": 0.2166
+    },
+    {
+     "id": "8",
+     "label": "Volkswagen Jettas",
+     "team": 8,
+     "odds": 875,
+     "fair": 0.0911
+    },
+    {
+     "id": "11",
+     "label": "SgtGigglesIV",
+     "team": 11,
+     "odds": 1150,
+     "fair": 0.0704
+    },
+    {
+     "id": "9",
+     "label": "BigWangs",
+     "team": 9,
+     "odds": 1300,
+     "fair": 0.0649
+    },
+    {
+     "id": "1",
+     "label": "Pharaoh Joe",
+     "team": 1,
+     "odds": 1600,
+     "fair": 0.0519
+    },
+    {
+     "id": "13",
+     "label": "williamaz",
+     "team": 13,
+     "odds": 1750,
+     "fair": 0.0485
+    },
+    {
+     "id": "6",
+     "label": "Hakuna Matata",
+     "team": 6,
+     "odds": 1800,
+     "fair": 0.0465
+    },
+    {
+     "id": "3",
+     "label": "bigBurger221",
+     "team": 3,
+     "odds": 2500,
+     "fair": 0.035
+    },
+    {
+     "id": "10",
+     "label": "lynnbear",
+     "team": 10,
+     "odds": 2700,
+     "fair": 0.0317
+    },
+    {
+     "id": "4",
+     "label": "Claude Antonelli",
+     "team": 4,
+     "odds": 3900,
+     "fair": 0.0222
+    },
+    {
+     "id": "7",
+     "label": "Chaffers Eats Ass",
+     "team": 7,
+     "odds": 5400,
+     "fair": 0.0163
+    },
+    {
+     "id": "5",
+     "label": "Moik",
+     "team": 5,
+     "odds": 5800,
+     "fair": 0.0151
+    },
+    {
+     "id": "12",
+     "label": "Team Mehta",
+     "team": 12,
+     "odds": 9200,
+     "fair": 0.0096
+    }
+   ],
+   "settle": {
+    "type": "high"
+   }
+  },
+  {
+   "id": "mvp",
+   "title": "Playoff MVP: top scoring player, weeks 15-17",
+   "desc": "Most fantasy points (this league's scoring) across all three playoff weeks, any QB/RB/WR/TE/K, rostered or not. Ties split the payout.",
+   "kind": "player",
+   "options": [
+    {
+     "id": "9221",
+     "label": "Jahmyr Gibbs",
+     "pos": "RB",
+     "nfl": "DET",
+     "odds": 470,
+     "fair": 0.1573,
+     "note": "proj 71 pts"
+    },
+    {
+     "id": "9488",
+     "label": "Jaxon Smith-Njigba",
+     "pos": "WR",
+     "nfl": "SEA",
+     "odds": 850,
+     "fair": 0.0939,
+     "note": "proj 62 pts"
+    },
+    {
+     "id": "6770",
+     "label": "Joe Burrow",
+     "pos": "QB",
+     "nfl": "CIN",
+     "odds": 1150,
+     "fair": 0.0718,
+     "note": "proj 66 pts"
+    },
+    {
+     "id": "4984",
+     "label": "Josh Allen",
+     "pos": "QB",
+     "nfl": "BUF",
+     "odds": 1200,
+     "fair": 0.0695,
+     "note": "proj 66 pts"
+    },
+    {
+     "id": "8151",
+     "label": "Kenneth Walker III",
+     "pos": "RB",
+     "nfl": "KC",
+     "odds": 1300,
+     "fair": 0.0633,
+     "note": "proj 60 pts"
+    },
+    {
+     "id": "11584",
+     "label": "Bucky Irving",
+     "pos": "RB",
+     "nfl": "TB",
+     "odds": 2200,
+     "fair": 0.0388,
+     "note": "proj 55 pts"
+    },
+    {
+     "id": "8183",
+     "label": "Brock Purdy",
+     "pos": "QB",
+     "nfl": "SF",
+     "odds": 2200,
+     "fair": 0.0386,
+     "note": "proj 62 pts"
+    },
+    {
+     "id": "4034",
+     "label": "Christian McCaffrey",
+     "pos": "RB",
+     "nfl": "SF",
+     "odds": 2300,
+     "fair": 0.038,
+     "note": "proj 55 pts"
+    },
+    {
+     "id": "9509",
+     "label": "Bijan Robinson",
+     "pos": "RB",
+     "nfl": "ATL",
+     "odds": 3000,
+     "fair": 0.0291,
+     "note": "proj 53 pts"
+    },
+    {
+     "id": "11604",
+     "label": "Brock Bowers",
+     "pos": "TE",
+     "nfl": "LV",
+     "odds": 3100,
+     "fair": 0.0278,
+     "note": "proj 49 pts"
+    },
+    {
+     "id": "7523",
+     "label": "Trevor Lawrence",
+     "pos": "QB",
+     "nfl": "JAX",
+     "odds": 3700,
+     "fair": 0.0236,
+     "note": "proj 58 pts"
+    },
+    {
+     "id": "7564",
+     "label": "Ja'Marr Chase",
+     "pos": "WR",
+     "nfl": "CIN",
+     "odds": 4300,
+     "fair": 0.0202,
+     "note": "proj 48 pts"
+    },
+    {
+     "id": "8138",
+     "label": "James Cook III",
+     "pos": "RB",
+     "nfl": "BUF",
+     "odds": 4400,
+     "fair": 0.02,
+     "note": "proj 50 pts"
+    },
+    {
+     "id": "6786",
+     "label": "CeeDee Lamb",
+     "pos": "WR",
+     "nfl": "DAL",
+     "odds": 4500,
+     "fair": 0.0194,
+     "note": "proj 49 pts"
+    },
+    {
+     "id": "FIELD",
+     "label": "Anyone else",
+     "pos": "",
+     "nfl": "",
+     "odds": 210,
+     "fair": 0.2887,
+     "note": "every player not listed"
+    }
+   ],
+   "settle": {
+    "type": "players",
+    "weeks": [
+     15,
+     17
+    ]
+   }
+  },
+  {
+   "id": "crown",
+   "title": "Season scoring crown, weeks 1-17",
+   "desc": "Most fantasy points (this league's scoring) over the whole fantasy season, weeks 1-17, any QB/RB/WR/TE/K. Ties split the payout.",
+   "kind": "player",
+   "options": [
+    {
+     "id": "9221",
+     "label": "Jahmyr Gibbs",
+     "pos": "RB",
+     "nfl": "DET",
+     "odds": -505,
+     "fair": 0.7453,
+     "note": "327.4 so far"
+    },
+    {
+     "id": "4984",
+     "label": "Josh Allen",
+     "pos": "QB",
+     "nfl": "BUF",
+     "odds": 825,
+     "fair": 0.0969,
+     "note": "295.5 so far"
+    },
+    {
+     "id": "9488",
+     "label": "Jaxon Smith-Njigba",
+     "pos": "WR",
+     "nfl": "SEA",
+     "odds": 1100,
+     "fair": 0.0759,
+     "note": "289.8 so far"
+    },
+    {
+     "id": "6770",
+     "label": "Joe Burrow",
+     "pos": "QB",
+     "nfl": "CIN",
+     "odds": 1200,
+     "fair": 0.0678,
+     "note": "290.8 so far"
+    },
+    {
+     "id": "FIELD",
+     "label": "Anyone else",
+     "pos": "",
+     "nfl": "",
+     "odds": 6200,
+     "fair": 0.0141,
+     "note": "every player not listed"
+    }
+   ],
+   "settle": {
+    "type": "players",
+    "weeks": [
+     1,
+     17
+    ]
+   }
+  },
+  {
+   "id": "hiou",
+   "title": "Highest single-game score: over/under 158.5",
+   "desc": "The same top score as the market above: any winners- or consolation-bracket game, weeks 15-17. (This season's best so far: 202.14.)",
+   "kind": "prop",
+   "options": [
+    {
+     "id": "Y",
+     "label": "Over 158.5",
+     "odds": -115,
+     "fair": 0.5116
+    },
+    {
+     "id": "N",
+     "label": "Under 158.5",
+     "odds": -105,
+     "fair": 0.4884
+    }
+   ],
+   "settle": {
+    "type": "hiou",
+    "line": 158.5
+   }
+  },
+  {
+   "id": "tgt",
+   "title": "Title game total points: over/under 242.5",
+   "desc": "Both finalists' week 17 scores added together.",
+   "kind": "prop",
+   "options": [
+    {
+     "id": "Y",
+     "label": "Over 242.5",
+     "odds": -115,
+     "fair": 0.5054
+    },
+    {
+     "id": "N",
+     "label": "Under 242.5",
+     "odds": -110,
+     "fair": 0.4946
+    }
+   ],
+   "settle": {
+    "type": "tgt",
+    "line": 242.5
+   }
+  },
+  {
+   "id": "mvpqb",
+   "title": "Is the Playoff MVP a quarterback?",
+   "desc": "Settles with the Playoff MVP market. If the top spot is tied, Yes wins if any of the tied players is a QB.",
+   "kind": "prop",
+   "options": [
+    {
+     "id": "Y",
+     "label": "Yes",
+     "odds": 210,
+     "fair": 0.307
+    },
+    {
+     "id": "N",
+     "label": "No",
+     "odds": -265,
+     "fair": 0.693
+    }
+   ],
+   "settle": {
+    "type": "mvpqb"
+   }
+  }
+ ]
+}

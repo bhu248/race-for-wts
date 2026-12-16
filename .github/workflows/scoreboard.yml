@@ -72,6 +72,11 @@ jobs:
           else
             python scripts/poll.py
             python scripts/render.py
+            # Bryan Bucks Sportsbook: settle finished markets and archive the locked slips.
+            # Never lets a sportsbook problem block the scoreboard commit.
+            if [ -f data/sportsbook/markets.json ]; then
+              python scripts/build_sportsbook.py || echo "Sportsbook build failed; scoreboard unaffected."
+            fi
           fi
 
       - name: Commit and push if anything changed
