@@ -41,10 +41,8 @@
   .bal{ display:flex; flex-direction:column; align-items:flex-end; padding:5px 12px; border-radius:9px; background:var(--panel-2); border:1px solid var(--line); }
   .bal .k{ font-size:0.58rem; color:var(--dim); font-weight:700; letter-spacing:0.12em; text-transform:uppercase; }
   .bal .v{ font-weight:800; font-size:1rem; color:var(--gold); }
-  .user{ display:flex; align-items:center; gap:8px; padding:4px 10px 4px 4px; border-radius:99px; background:var(--panel-2); border:1px solid var(--line); cursor:pointer; }
-  .user:hover{ border-color:var(--faint); }
+  .user{ display:flex; align-items:center; gap:8px; padding:4px 10px 4px 4px; border-radius:99px; background:var(--panel-2); border:1px solid var(--line); }
   .user .nm{ font-weight:600; font-size:0.82rem; max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .user .sw{ font-size:0.66rem; color:var(--dim); }
   @media (max-width:560px){ .word small{ display:none; } .user .nm{ display:none; } .bal{ padding:4px 9px; } }
 
   /* ---------- ticker */
@@ -80,11 +78,6 @@
   .clock .u b{ display:block; font-family:"Barlow Condensed"; font-weight:800; font-size:1.6rem; line-height:1; }
   .clock .u small{ font-size:0.56rem; color:var(--dim); font-weight:700; letter-spacing:0.14em; }
   .clock .lbl{ font-size:0.72rem; color:var(--dim); margin-left:4px; }
-  .stats{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:12px; }
-  .stat{ background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:10px 12px; }
-  .stat .k{ font-size:0.6rem; color:var(--dim); font-weight:700; letter-spacing:0.12em; text-transform:uppercase; }
-  .stat .v{ font-family:"Barlow Condensed"; font-weight:800; font-size:1.4rem; margin-top:1px; }
-  .stat .s{ font-size:0.7rem; color:var(--faint); }
 
   .sec{ margin-top:26px; scroll-margin-top:110px; }
   .sechead{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px; }
@@ -268,6 +261,10 @@
   .whob div{ min-width:0; }
   .whob b{ display:block; font-size:0.84rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .whob span{ display:block; font-size:0.68rem; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .whob.on{ border-color:var(--green); background:#13211b; box-shadow:0 0 0 1px var(--green) inset; }
+  .gconf{ max-width:380px; margin:20px auto 0; }
+  .gconf p{ font-size:0.78rem; margin:10px auto 0; }
+  .gconf b{ color:var(--text); }
   .gate .fine{ font-size:0.72rem; color:var(--faint); margin-top:18px; }
   body.gated{ overflow:hidden; }
 </style>
@@ -281,7 +278,11 @@
     <p>Bet your Bryan Bucks on the title, the matchups and the props. Most money after week 17 wins $20 of real cash.</p>
     <h2>Who's betting?</h2>
     <div class="who" id="whoGrid"></div>
-    <p class="fine">Honor system: tap yourself. This device remembers you after this.</p>
+    <div class="gconf" id="gateConfirm" hidden>
+      <button class="place" id="gateGo"></button>
+      <p>This device will bet as <b id="gateWho"></b> for the rest of the playoffs. You can't switch names later, so make sure it's you.</p>
+    </div>
+    <p class="fine">Honor system: only pick yourself. Picked the wrong name? Ask Bryan.</p>
   </div>
 </div>
 
@@ -290,7 +291,7 @@
     <a class="logo" href="#"><div class="mark">BB</div><div class="word"><b>BRYAN BUCKS</b><small>SPORTSBOOK</small></div></a>
     <div class="spacer"></div>
     <div class="bal" title="Your $1,000 minus what's on your slip"><span class="k" id="balK">Available</span><span class="v" id="balV">$1,000.00</span></div>
-    <button class="user" id="userChip" hidden title="Switch who's betting"><span id="userAv"></span><span class="nm" id="userNm"></span><span class="sw">▾</span></button>
+    <div class="user" id="userChip" hidden><span id="userAv"></span><span class="nm" id="userNm"></span></div>
   </div>
 </header>
 <div class="ticker" aria-hidden="true"><div class="track" id="ticker"></div></div>
@@ -303,11 +304,6 @@
       <h1 id="heroH"></h1>
       <p id="lede"></p>
       <div class="clock" id="clock"></div>
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="k">Starting bankroll</div><div class="v" id="sBank"></div><div class="s">every manager</div></div>
-      <div class="stat"><div class="k" id="sSlipsK">Slips in</div><div class="v" id="sSlips"></div><div class="s" id="sSlipsS"></div></div>
-      <div class="stat"><div class="k">Grand prize</div><div class="v" id="sPrize" style="color:var(--gold)"></div><div class="s">real cash</div></div>
     </div>
 
     <div id="markets"></div>
@@ -359,7 +355,14 @@
 const D = /*__BB_DATA__*/null;
 const B = D.book;
 const LOCK = new Date(B.lock);
-const KEY = "bryanBucksSlip:" + B.season;
+// Everything this page remembers on a device lives under STORE. Changing STORE_GEN logs every device out
+// (and forgets its draft slip and bet codes) the next time the page loads.
+const STORE_GEN = 2;
+const STORE = `bryanBucks:${B.season}:g${STORE_GEN}:`;
+try {
+  for (const k of Object.keys(localStorage)) if (k.startsWith("bryanBucks") && !k.startsWith(STORE)) localStorage.removeItem(k);
+} catch (e) {}
+const KEY = STORE + "slip";
 const teams = Object.fromEntries(B.teams.map(t => [t.id, t]));
 const markets = Object.fromEntries(B.markets.map(m => [m.id, m]));
 const AV = D.avatars || {};
@@ -390,7 +393,7 @@ try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.
 S.picks = S.picks.filter(p => optOf(p.m, p.o));
 const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify({picks: S.picks})); } catch (e) {} };
 
-const TEAM_KEY = "bryanBucksTeam:" + B.season;
+const TEAM_KEY = STORE + "team";
 const F = {             // saving state (Firebase)
   on: false,            // database connected
   team: +(localStorage.getItem(TEAM_KEY) || 0),  // who this browser bets as
@@ -407,7 +410,7 @@ const F = {             // saving state (Firebase)
 // Each team's slip is saved as slips/{teamId}_{secret code}. The code lives on this device; with it you can
 // load your bets anywhere, and without it nobody can look them up before lock.
 const CODE_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const codeKey = team => `bryanBucksCode:${B.season}:${team}`;
+const codeKey = team => `${STORE}code:${team}`;
 const getCode = team => { try { return localStorage.getItem(codeKey(team)) || ""; } catch (e) { return ""; } };
 const setCode = (team, c) => { try { localStorage.setItem(codeKey(team), c); } catch (e) {} };
 const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(12)), x => CODE_ABC[x % CODE_ABC.length]).join("");
@@ -555,7 +558,16 @@ function renderGate() {
   if (!show || $("whoGrid").children.length) return;
   const list = B.teams.slice().sort((a, b) => (a.manager || a.name).localeCompare(b.manager || b.name, undefined, {sensitivity: "base"}));
   $("whoGrid").innerHTML = list.map(t => `<button class="whob" data-t="${t.id}">${avatar(t.id)}<div><b>${esc(t.manager || t.name)}</b><span>${esc(t.name)}</span></div></button>`).join("");
-  $("whoGrid").querySelectorAll(".whob").forEach(b => b.addEventListener("click", () => { window.scrollTo(0, 0); pickTeam(+b.dataset.t); }));
+  $("whoGrid").querySelectorAll(".whob").forEach(b => b.addEventListener("click", () => {
+    $("whoGrid").querySelectorAll(".whob").forEach(x => x.classList.toggle("on", x === b));
+    const t = teams[+b.dataset.t];
+    F.gatePick = t.id;
+    $("gateWho").textContent = `${t.manager || t.name} (${t.name})`;
+    $("gateGo").textContent = `I'm ${t.manager || t.name}, let me in`;
+    $("gateConfirm").hidden = false;
+    $("gateConfirm").scrollIntoView({behavior: "smooth", block: "nearest"});
+  }));
+  $("gateGo").onclick = () => { if (F.gatePick) { window.scrollTo(0, 0); pickTeam(F.gatePick); } };
 }
 
 function renderUser() {
@@ -575,12 +587,11 @@ function myBank() {
 
 function renderAcct() {
   const t = F.team && teams[F.team];
-  $("acct").innerHTML = t ? `Betting as <b>${esc(t.manager || t.name)}</b> · <a href="#" id="notMe">switch</a> · <a href="#" id="haveCode">have a bet code?</a>
+  $("acct").innerHTML = t ? `Betting as <b>${esc(t.manager || t.name)}</b> · <a href="#" id="haveCode">have a bet code?</a>
     <div id="codeBox" ${F.codeOpen ? "" : "hidden"} style="margin-top:7px"><div style="display:flex;gap:6px">
       <input id="codeIn" placeholder="XXXX-XXXX-XXXX" autocomplete="off" style="flex:1;min-width:0;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;letter-spacing:0.08em;text-transform:uppercase">
       <button class="link" id="codeGo" style="color:var(--green)">Load</button></div></div>` : "";
   if (!t) return;
-  $("notMe").onclick = e => { e.preventDefault(); pickTeam(0); };
   $("haveCode").onclick = e => { e.preventDefault(); F.codeOpen = !F.codeOpen; $("codeBox").hidden = !F.codeOpen; if (F.codeOpen) $("codeIn").focus(); };
   const go = () => F.api && F.api.loadCode(cleanCode($("codeIn").value));
   $("codeGo").onclick = go;
@@ -750,8 +761,6 @@ function renderHeader() {
   $("lede").innerHTML = locked()
     ? `Every slip is locked in. Results settle as the playoffs play out; most Bryan Bucks after week ${W3} takes the ${esc(B.prize)}.`
     : `Every manager, eliminated or not, gets ${money(B.bankroll)} Bryan Bucks to bet on the playoffs at fixed odds. Bets lock at week ${W1} kickoff, ${esc(lockStr)}.`;
-  $("sBank").textContent = money(B.bankroll);
-  $("sPrize").textContent = B.prize;
   const rules = [
     `Everyone starts with ${money(B.bankroll)}. Bet any whole-dollar amount (at least ${money(B.minStake)}) on as many picks as you like, up to ${money(B.bankroll)} total. Money you don't bet is kept.`,
     "Straight bets only, no parlays. A winner pays your wager times the odds; a loser loses its wager.",
@@ -787,18 +796,6 @@ function renderTicker() {
   $("ticker").innerHTML = row + row;  // doubled for a seamless loop
 }
 
-function renderCount() {
-  if (locked()) {
-    $("sSlipsK").textContent = "Slips locked";
-    $("sSlips").textContent = `${Object.keys(F.slips || D.slips || {}).length}/${B.teams.length}`;
-    $("sSlipsS").textContent = "book closed";
-  } else {
-    $("sSlipsK").textContent = "Slips in";
-    $("sSlips").textContent = `${Object.keys(F.saved).length}/${B.teams.length}`;
-    $("sSlipsS").textContent = "managers with bets placed";
-  }
-}
-
 let wasLocked = locked();
 function tick() {
   const ms = LOCK.getTime() - Date.now();
@@ -812,11 +809,10 @@ function tick() {
   $("clock").innerHTML = u.map(([v, k]) => `<div class="u"><b>${String(v).padStart(2, "0")}</b><small>${k}</small></div>`).join("") + `<span class="lbl">until the book locks</span>`;
 }
 
-function renderAll() { renderGate(); renderUser(); renderMarkets(); renderSlip(); renderBoard(); renderCount(); renderTicker(); }
+function renderAll() { renderGate(); renderUser(); renderMarkets(); renderSlip(); renderBoard(); renderTicker(); }
 
 $("save").addEventListener("click", () => F.api && F.api.save());
 $("clear").addEventListener("click", () => { S.picks = []; saveLocal(); renderAll(); });
-$("userChip").addEventListener("click", () => pickTeam(0));
 $("slipBar").addEventListener("click", () => $("slipCol").classList.add("open"));
 $("slipClose").addEventListener("click", () => $("slipCol").classList.remove("open"));
 // Keep the tab bar tucked right under the header, whatever height the header wraps to.
