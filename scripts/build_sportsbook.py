@@ -59,7 +59,7 @@ OUT = os.path.join(ROOT, "docs", "sportsbook.html")
 BANKROLL = 1000
 MIN_STAKE = 5
 PRIZE = "$20"
-SIMS = 40000
+SIMS = 200000
 SEED = 20261215
 
 WEEKLY_SD = 22.0          # team score spread around expectation (measured, weeks 6-14)
@@ -99,7 +99,8 @@ def decimal(american):
 
 def price(probs, margin):
     """Fair probabilities -> American odds with a house margin spread proportionally."""
-    return [to_american(p * (1 + margin) + FAIR_PAD) for p in probs]
+    # Priced from the chance as stored (4 decimals) plus FAIR_PAD, so check_no_arb can verify it from the file.
+    return [to_american(round(p * (1 + margin), 4) + FAIR_PAD) for p in probs]
 
 
 def check_no_arb(book):
@@ -417,6 +418,10 @@ def cmd_odds(args):
         "teams": teams,
         "markets": markets,
     }
+    problems = check_no_arb(book)
+    if problems:
+        sys.exit("Refusing to save, free profit possible:\n  " + "\n  ".join(problems))
+    book["edge"] = "none: fair odds rounded toward the book"
     os.makedirs(BOOK_DIR, exist_ok=True)
     with open(MARKETS, "w", encoding="utf-8") as f:
         json.dump(book, f, indent=1)
