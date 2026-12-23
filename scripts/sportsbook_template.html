@@ -472,6 +472,8 @@ function observeSections() {
 
 // ---------- markets
 const expanded = {};
+// A team knocked out of a bracket whose final hasn't been played: its bet is already lost.
+const isOut = (m, o) => { const r = D.results[m.id]; return !!(r && o && o.team && r.status !== "settled" && r.options[o.id] === 0); };
 function oddsBtn(m, o, label) {
   const team = me(), isLocked = locked();
   const r = D.results[m.id];
@@ -481,7 +483,7 @@ function oddsBtn(m, o, label) {
   const cls = ["ob", sel ? "sel" : "", blk ? "blk" : "", share > 0 ? "won" : "", share === 0 ? "lost" : ""].join(" ");
   const tip = blk ? blk : `$100 to win ${money(100 * (dec(o.odds) - 1), true)}`;
   return `<button class="${cls}" data-m="${m.id}" data-o="${esc(o.id)}" ${isLocked || blk ? "disabled" : ""} title="${esc(tip)}">
-    ${label ? `<span class="l">${esc(label)}</span>` : ""}<span class="o">${odds(o.odds)}</span></button>`;
+    ${label || isOut(m, o) ? `<span class="l">${esc(label || "OUT")}</span>` : ""}<span class="o">${odds(o.odds)}</span></button>`;
 }
 function head(m, chip, title) {
   const r = D.results[m.id];
@@ -698,6 +700,21 @@ function renderTotals() {
 }
 
 // ---------- leaderboard
+// The most the open bets can still pay together. Only one outcome per market can win (one MVP, one champion),
+// and the "is the MVP a quarterback?" bet has to agree with whoever the MVP is. Ties for first are ignored.
+function bestOpenPay(lines) {
+  const paid = {};   // market -> option -> payout if it wins
+  for (const l of lines) if (!l.void && l.share == null) (paid[l.m] = paid[l.m] || {})[l.o] = (paid[l.m][l.o] || 0) + l.stake * dec(l.odds);
+  const pay = (m, o) => (paid[m] && paid[m][o]) || 0;
+  let sum = 0;
+  for (const m of B.markets) {
+    if (m.id === "mvpqb" && markets.mvp) continue;   // counted with the MVP below
+    const open = m.options.filter(o => !D.results[m.id] || D.results[m.id].options[o.id] == null);
+    const qb = o => m.id !== "mvp" ? 0 : o.id === "FIELD" ? Math.max(pay("mvpqb", "Y"), pay("mvpqb", "N")) : pay("mvpqb", o.pos === "QB" ? "Y" : "N");
+    if (open.length) sum += Math.max(...open.map(o => pay(m.id, o.id) + qb(o)));
+  }
+  return sum;
+}
 // Bets are checked against the book here too, so a slip written around the page can't cheat:
 // a bad bet is voided (stake returned), and a slip staking more than the bankroll is voided whole.
 function scoreSlip(team, slip) {
@@ -710,16 +727,16 @@ function scoreSlip(team, slip) {
     if (ok) total += b.stake;
   }
   if (total > B.bankroll) { lines.forEach(l => l.void = true); total = 0; }
-  let cash = 0, pendingMax = 0, pending = 0;
+  let cash = 0, pending = 0;
   for (const l of lines) {
     if (l.void) continue;
     const share = D.results[l.m] ? D.results[l.m].options[l.o] : null;
     const pay = l.stake * dec(l.odds);
     l.share = share;
-    if (share == null) { pending += l.stake; pendingMax += pay; }
+    if (share == null) pending += l.stake;
     else { l.ret = pay * share; cash += l.ret; }
   }
-  return {lines, staked: total, pending, bank: B.bankroll - total + cash, maxBank: B.bankroll - total + cash + pendingMax};
+  return {lines, staked: total, pending, bank: B.bankroll - total + cash, maxBank: B.bankroll - total + cash + bestOpenPay(lines)};
 }
 
 const openRows = {};
@@ -751,7 +768,7 @@ function renderBoard() {
       const body = r.lines.length ? r.lines.map(l => {
         const m = markets[l.m], o = optOf(l.m, l.o);
         const st = l.void ? '<span class="chip">Void · refunded</span>' : l.share == null ? '<span class="chip">Open</span>'
-          : l.share > 0 ? `<span class="chip g">Won ${money(l.ret, true)}</span>` : '<span class="chip r">Lost</span>';
+          : l.share > 0 ? `<span class="chip g">Won ${money(l.ret, true)}</span>` : `<span class="chip r">${isOut(m, o) ? "Lost · eliminated" : "Lost"}</span>`;
         return `<div class="bl"><span>${money(l.stake)} · <b>${esc(o ? o.label : l.o)}</b> ${odds(l.odds)} <span class="bm">${esc(m ? m.title : l.m)}</span></span>${st}</div>`;
       }).join("") : `<div class="bl bm">No bets: holding the full ${money(B.bankroll)}.</div>`;
       html += `<div class="det">${body}</div>`;
