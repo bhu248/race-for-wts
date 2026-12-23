@@ -1,0 +1,50 @@
+{
+ "wk15_L1": {
+  "note": "Winner: Volkswagen Jettas, 115.66 to 52.66",
+  "options": {
+   "12": 0.0,
+   "8": 1.0
+  },
+  "status": "settled"
+ },
+ "wk15_L2": {
+  "note": "Winner: Chaffers Eats Ass, 112.50 to 99.40",
+  "options": {
+   "13": 0.0,
+   "7": 1.0
+  },
+  "status": "settled"
+ },
+ "wk15_L3": {
+  "note": "Winner: bigBurger221, 134.78 to 105.74",
+  "options": {
+   "3": 1.0,
+   "5": 0.0
+  },
+  "status": "settled"
+ },
+ "wk15_L4": {
+  "note": "Winner: Claude Antonelli, 105.60 to 79.58",
+  "options": {
+   "4": 1.0,
+   "6": 0.0
+  },
+  "status": "settled"
+ },
+ "wk15_W1": {
+  "note": "Winner: Pharaoh Joe",
+  "options": {
+   "1": 1.0,
+   "11": 0.0
+  },
+  "status": "settled"
+ },
+ "wk15_W2": {
+  "note": "Winner: vnkn",
+  "options": {
+   "10": 0.0,
+   "2": 1.0
+  },
+  "status": "settled"
+ }
+}

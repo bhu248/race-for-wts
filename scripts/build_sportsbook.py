@@ -675,7 +675,22 @@ def settle(book):
         if t == "bracket":
             br = brackets[st["bracket"]]
             g = next(x for x in br if x["m"] == st["m"])
-            if g.get("w"):
+            if st["bracket"] == "L":
+                # Sleeper runs this league's losers bracket as a toilet bowl: its "w" is the LOWER score,
+                # the team that advances toward last place. The bets were sold and priced as the higher
+                # score winning, so never read "w" here; settle head-to-heads on points.
+                week = weeks[g["r"]]
+                if m["kind"] == "h2h" and final.get(week):
+                    pts = {x["roster_id"]: x.get("points") or 0.0 for x in common.get_matchups(LEAGUE_ID, week)}
+                    p1, p2 = pts.get(g["t1"], 0.0), pts.get(g["t2"], 0.0)
+                    if p1 != p2:
+                        win = g["t1"] if p1 > p2 else g["t2"]
+                        r["status"] = "settled"
+                        r["note"] = f"Winner: {tname[win]}, {max(p1, p2):.2f} to {min(p1, p2):.2f}"
+                        r["options"] = {o["id"]: 1.0 if o["team"] == win else 0.0 for o in m["options"]}
+                # The consolation-winner future stays open until the commissioner rules on what counts as
+                # winning a bracket that Sleeper advances by lowest score.
+            elif g.get("w"):
                 r["status"] = "settled"
                 r["note"] = f"Winner: {tname.get(g['w'], g['w'])}"
                 for o in m["options"]:
