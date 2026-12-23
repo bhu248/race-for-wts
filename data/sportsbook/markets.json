@@ -228,7 +228,7 @@
   {
    "id": "consol",
    "title": "Consolation bracket winner",
-   "desc": "Wins the consolation bracket's final (Sleeper's losers bracket, 1st place game, week 17).",
+   "desc": "Wins all three consolation games, weeks 15-17. The higher score wins each game.",
    "kind": "team",
    "options": [
     {

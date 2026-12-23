@@ -407,7 +407,7 @@ def cmd_odds(args):
         team_market("champ", "League champion", "Wins the week 17 title game.", champ, winners_ids, MARGIN_FUTURES,
                     extra={"settle": {"type": "bracket", "bracket": "W", "m": w_final}}),
         team_market("consol", "Consolation bracket winner",
-                    "Wins the consolation bracket's final (Sleeper's losers bracket, 1st place game, week 17).",
+                    "Wins all three consolation games, weeks 15-17. The higher score wins each game.",
                     consol, losers_ids, MARGIN_FUTURES,
                     extra={"settle": {"type": "bracket", "bracket": "L", "m": l_final}}),
     ]
@@ -615,6 +615,33 @@ service cloud.firestore {
 
 # ---------------------------------------------------------------- settlement
 
+def consolation_by_points(lb, weeks, final):
+    """(teams still unbeaten, winner or None) when the HIGHER score wins each losers-bracket game.
+
+    Sleeper advances the lower score as "w", so the high scorers move along the "l" links: round 1, then the
+    games fed by two "l"s, then the one fed by those (its 7th place game). Only final weeks count. A tied
+    game knocks nobody out and leaves the market open.
+    """
+    path = {g["m"]: g for g in lb if g["r"] == 1}
+    for rnd in (2, 3):
+        path.update({g["m"]: g for g in lb if g["r"] == rnd and all(
+            (g.get(k) or {}).get("l") in path for k in ("t1_from", "t2_from"))})
+    alive = {t for g in path.values() if g["r"] == 1 for t in (g["t1"], g["t2"])}
+    champ = None
+    for g in sorted(path.values(), key=lambda g: g["r"]):
+        week = weeks[g["r"]]
+        if not final.get(week) or not g.get("t1") or not g.get("t2"):
+            continue
+        pts = {x["roster_id"]: x.get("points") or 0.0 for x in common.get_matchups(LEAGUE_ID, week)}
+        p1, p2 = pts.get(g["t1"], 0.0), pts.get(g["t2"], 0.0)
+        if p1 == p2:
+            continue
+        alive.discard(g["t2"] if p1 > p2 else g["t1"])
+        if g["r"] == 3:
+            champ = g["t1"] if p1 > p2 else g["t2"]
+    return alive, champ
+
+
 def settle(book):
     """Per market: {status, note, options: {oid: share-won (0..1) or None while pending}}."""
     season = book["season"]
@@ -688,8 +715,16 @@ def settle(book):
                         r["status"] = "settled"
                         r["note"] = f"Winner: {tname[win]}, {max(p1, p2):.2f} to {min(p1, p2):.2f}"
                         r["options"] = {o["id"]: 1.0 if o["team"] == win else 0.0 for o in m["options"]}
-                # The consolation-winner future stays open until the commissioner rules on what counts as
-                # winning a bracket that Sleeper advances by lowest score.
+                elif m["kind"] == "team":
+                    # Commissioner's ruling (2026-12-23): higher scores win, as the odds were simulated.
+                    alive, champ = consolation_by_points(lb, weeks, final)
+                    for o in m["options"]:
+                        if o["team"] not in alive:
+                            r["options"][o["id"]] = 0.0
+                    if champ:
+                        r["status"] = "settled"
+                        r["note"] = f"Winner: {tname[champ]}"
+                        r["options"] = {o["id"]: 1.0 if o["team"] == champ else 0.0 for o in m["options"]}
             elif g.get("w"):
                 r["status"] = "settled"
                 r["note"] = f"Winner: {tname.get(g['w'], g['w'])}"
